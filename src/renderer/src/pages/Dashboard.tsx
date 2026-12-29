@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { AlertTriangle, Brain, Camera, Check, CheckCircle2, Droplets, Dumbbell, Footprints, Lightbulb, Moon, Scale, UtensilsCrossed } from 'lucide-react';
 import { useApp, withBonus } from '../store';
-import { Alert, Card, Claims, fmt } from '../components/ui';
+import { Alert, Card, fmt } from '../components/ui';
 import { WeightTrendChart } from '../components/charts';
 import { BodyLogModal, RecoveryModal, StepsInput } from '../components/QuickLogs';
 import { JourneyBar } from '../components/visual';
@@ -10,6 +10,8 @@ import { dailyCoach } from '@shared/assistant/assistant';
 import { addDays, DAY_NAMES, daysBetween, formatDateLong, uid } from '@shared/utils';
 import { stepsTarget } from '@shared/cardio/cardio';
 import { noTrainingActive } from '@shared/engine';
+import { getExercise } from '@shared/training/exercises';
+import { ExerciseAnimation } from '../components/ExerciseAnimation';
 import { realPace } from '@shared/body/realPace';
 import { etaWithBreaks, nearGoal } from '@shared/nutrition/phases';
 import { DayKindBadge } from '../components/PhasesPanel';
@@ -31,13 +33,13 @@ function slotForNow(mealsPerDay: number): MealSlot {
 }
 
 /** Disco de pesa: anillo de progreso con el centro hueco (el elemento visual de la lista de hoy). */
-export function Plate({ pct, color, icon: Icon, done }: { pct: number; color: string; icon: typeof Scale; done?: boolean }) {
+export function Plate({ pct, color, icon: Icon, done, big }: { pct: number; color: string; icon: typeof Scale; done?: boolean; big?: boolean }) {
   const size = 64;
   const r = 27;
   const c = 2 * Math.PI * r;
   const p = Math.max(0, Math.min(1, pct));
   return (
-    <span className={`wplate ${done ? 'done' : ''}`} style={{ ['--pc' as string]: color }} aria-hidden>
+    <span className={`wplate ${big ? 'big' : ''} ${done ? 'done' : ''}`} style={{ ['--pc' as string]: color }} aria-hidden>
       <svg width={size} height={size} viewBox="0 0 64 64">
         <circle cx="32" cy="32" r="31" className="wplate-face" />
         <circle cx="32" cy="32" r={r} className="wplate-track" />
@@ -49,16 +51,19 @@ export function Plate({ pct, color, icon: Icon, done }: { pct: number; color: st
   );
 }
 
-function TodayRow({ plate, title, detail, children, testId }: { plate: ReactNode; title: ReactNode; detail?: ReactNode; children?: ReactNode; testId?: string }) {
+/** Casilla del bento: disco de avance, título, detalle y acciones. */
+function Tile({ className = '', plate, title, detail, children, testId, color }: { className?: string; plate?: ReactNode; title: ReactNode; detail?: ReactNode; children?: ReactNode; testId?: string; color?: string }) {
   return (
-    <div className="today-row" data-testid={testId}>
-      {plate}
-      <div className="today-text">
-        <div className="today-title">{title}</div>
-        {detail && <div className="today-detail">{detail}</div>}
+    <section className={`tile ${className}`} data-testid={testId} style={color ? { ['--tc' as string]: color } : undefined}>
+      <div className="tile-top">
+        {plate}
+        <div className="tile-text">
+          <h3 className="tile-title">{title}</h3>
+          {detail && <div className="tile-detail">{detail}</div>}
+        </div>
       </div>
-      {children && <div className="today-actions">{children}</div>}
-    </div>
+      {children && <div className="tile-actions">{children}</div>}
+    </section>
   );
 }
 
@@ -109,6 +114,7 @@ export function Dashboard() {
     toast(`${MEAL_LABEL[nextSlot]} registrado: ${planned.title}.`);
   };
 
+  const firstEx = todayDay?.exercises[0] ? getExercise(todayDay.exercises[0].exerciseId) : undefined;
   const headline = doneToday ? 'Entreno listo' : todayDay ? `Hoy toca ${todayDay.name.toLowerCase()}` : data.noTraining && noTrainingActive(data.noTraining, today) ? 'Hoy: solo comer bien y moverte' : 'Hoy descansas de pesas';
 
   return (
@@ -131,139 +137,158 @@ export function Dashboard() {
         <NoTrainingBanner />
       </div>
 
-      <header className="today-head">
-        <div className="today-date cap-first">{formatDateLong(today)}</div>
-        <h1 className="today-h1">{headline}</h1>
-        <div className="today-goals">
-          Tu meta de hoy: {fmt(t.kcal)} kcal y {t.protein} g de proteína <DayKindBadge kind={st.dayPlan.kind} label={st.dayPlan.label} />
-        </div>
-      </header>
+      <div className="bento">
+        {/* Casilla principal: el entreno del día con su primer ejercicio animado en 3D */}
+        <section className="tile tile-hero" data-testid="today-training" style={{ ['--tc' as string]: 'var(--p-red)' }}>
+          <div className="hero-copy">
+            <div className="today-date cap-first">{formatDateLong(today)}</div>
+            <h1 className="today-h1">{headline}</h1>
+            <p className="hero-detail">
+              {todayDay
+                ? doneToday
+                  ? nextDay
+                    ? `Próximo: ${nextDay.name}, ${DAY_NAMES[nextDay.weekday].toLowerCase()}.`
+                    : 'Buen trabajo.'
+                  : `${todayDay.exercises.length} ejercicios, unos ${todayDay.estMinutes} min.${firstEx ? ` Empiezas con ${firstEx.name.toLowerCase()}.` : ''}`
+                : `Camina o haz cardio suave.${nextDay ? ` Próximo: ${nextDay.name}, ${DAY_NAMES[nextDay.weekday].toLowerCase()}.` : ''}`}
+            </p>
+            <div className="tile-actions">
+              {todayDay && !doneToday ? (
+                <button className="btn primary lg" onClick={() => navigate('entrenamiento')} data-testid="today-start">
+                  <Dumbbell /> Empezar entreno
+                </button>
+              ) : (
+                <button className="btn lg" onClick={() => navigate('entrenamiento')}>
+                  Ver entreno
+                </button>
+              )}
+            </div>
+          </div>
+          <div className="hero-figure">
+            {todayDay && firstEx && !doneToday ? (
+              <ExerciseAnimation exerciseId={firstEx.id} size={230} />
+            ) : (
+              <Plate pct={doneToday ? 1 : 0} color="var(--p-red)" icon={todayDay ? Dumbbell : Moon} done={doneToday} big />
+            )}
+          </div>
+        </section>
 
-      <section className="today-list" aria-label="Lo de hoy">
-        <TodayRow
+        <Tile
+          className="tile-food"
           testId="today-food"
           plate={<Plate pct={kcalPct} color="var(--p-yellow)" icon={UtensilsCrossed} done={!nextSlot} />}
           title={
             <>
-              Comida: <span data-testid="dash-kcal">{fmt(intake?.kcal ?? 0)}</span> de <span data-testid="dash-kcal-target">{fmt(t.kcal)}</span> kcal
+              <span data-testid="dash-kcal">{fmt(intake?.kcal ?? 0)}</span> <span className="of">de <span data-testid="dash-kcal-target">{fmt(t.kcal)}</span> kcal</span>
             </>
           }
           detail={
-            nextSlot ? (
-              planned ? (
-                <>
-                  Sigue {MEAL_LABEL[nextSlot].toLowerCase()}: <b>{planned.title}</b>
-                </>
-              ) : (
-                <>Sigue {MEAL_LABEL[nextSlot].toLowerCase()}. Proteína: {fmt(intake?.protein ?? 0)} de {t.protein} g</>
-              )
-            ) : (
-              <>Ya registraste todas tus comidas. Proteína: {fmt(intake?.protein ?? 0)} de {t.protein} g</>
-            )
+            <>
+              Proteína: {fmt(intake?.protein ?? 0)} de {t.protein} g <DayKindBadge kind={st.dayPlan.kind} label={st.dayPlan.label} />
+            </>
           }
         >
-          {planned && (
-            <button className="btn primary" onClick={logPlanned} data-testid="today-log-meal">
-              <Check /> Ya me lo comí
-            </button>
+          {nextSlot ? (
+            <div className="next-meal">
+              <div className="next-meal-label">Sigue {MEAL_LABEL[nextSlot].toLowerCase()}</div>
+              <div className="next-meal-title">{planned ? planned.title : 'Registra lo que comas'}</div>
+            </div>
+          ) : (
+            <div className="next-meal">
+              <div className="next-meal-title">Ya registraste todas tus comidas.</div>
+            </div>
           )}
-          <button className="btn" onClick={() => navigate('nutricion')} data-testid="dash-go-nutrition">
-            {planned ? 'Comí otra cosa' : 'Registrar comida'}
-          </button>
-          <button className="btn icon" onClick={() => setPhoto(true)} title="Foto de tu comida" aria-label="Foto de tu comida" data-testid="dash-photo">
-            <Camera />
-          </button>
-        </TodayRow>
+          <div className="row nowrap" style={{ gap: 8 }}>
+            {planned && (
+              <button className="btn primary" onClick={logPlanned} data-testid="today-log-meal">
+                <Check /> Ya me lo comí
+              </button>
+            )}
+            <button className="btn" onClick={() => navigate('nutricion')} data-testid="dash-go-nutrition">
+              {planned ? 'Comí otra cosa' : 'Registrar comida'}
+            </button>
+            <button className="btn icon" onClick={() => setPhoto(true)} title="Foto de tu comida" aria-label="Foto de tu comida" data-testid="dash-photo">
+              <Camera />
+            </button>
+          </div>
+        </Tile>
 
-        <TodayRow
-          testId="today-training"
-          plate={<Plate pct={doneToday ? 1 : 0} color="var(--p-red)" icon={todayDay ? Dumbbell : Moon} done={doneToday} />}
-          title={todayDay ? (doneToday ? `${todayDay.name}: completado` : todayDay.name) : 'Descanso de pesas'}
-          detail={todayDay ? (doneToday ? (nextDay ? `Próximo: ${nextDay.name}, ${DAY_NAMES[nextDay.weekday].toLowerCase()}` : 'Buen trabajo.') : `${todayDay.exercises.length} ejercicios, unos ${todayDay.estMinutes} min`) : nextDay ? `Camina o haz cardio suave. Próximo: ${nextDay.name}, ${DAY_NAMES[nextDay.weekday].toLowerCase()}` : 'Camina o haz cardio suave.'}
-        >
-          {todayDay && !doneToday && (
-            <button className="btn primary" onClick={() => navigate('entrenamiento')} data-testid="today-start">
-              <Dumbbell /> Empezar
-            </button>
-          )}
-          {(!todayDay || doneToday) && (
-            <button className="btn" onClick={() => navigate('entrenamiento')}>
-              Ver entreno
-            </button>
-          )}
-        </TodayRow>
-
-        <TodayRow
+        <Tile
+          className="tile-sm"
           testId="today-water"
           plate={<Plate pct={st.hydration.totalMl ? water / st.hydration.totalMl : 0} color="var(--p-blue)" icon={Droplets} done={water >= st.hydration.totalMl} />}
-          title={`Agua: ${fmt(water)} de ${fmt(st.hydration.totalMl)} ml`}
-          detail={water >= st.hydration.totalMl ? 'Meta cumplida.' : `Te faltan unos ${Math.ceil((st.hydration.totalMl - water) / 250)} vasos.`}
+          title={
+            <>
+              {fmt(water / 1000, 1)} <span className="of">de {fmt(st.hydration.totalMl / 1000, 1)} L</span>
+            </>
+          }
+          detail={water >= st.hydration.totalMl ? 'Meta de agua cumplida.' : `Agua: te faltan unos ${Math.ceil((st.hydration.totalMl - water) / 250)} vasos.`}
         >
           <button className="btn" onClick={() => addWater(250)} data-testid="dash-water">
             <Droplets /> +1 vaso
           </button>
-        </TodayRow>
+        </Tile>
 
-        <TodayRow
+        <Tile
+          className="tile-sm"
           testId="today-steps"
           plate={<Plate pct={steps.target ? stepsToday / steps.target : 0} color="var(--p-green)" icon={Footprints} done={stepsToday >= steps.target} />}
-          title={`Pasos: ${fmt(stepsToday)} de ${fmt(steps.target)}`}
-          detail={showSteps ? <StepsInput /> : 'Anótalos al final del día (los ves en tu reloj o teléfono).'}
+          title={
+            <>
+              {fmt(stepsToday)} <span className="of">de {fmt(steps.target)}</span>
+            </>
+          }
+          detail={showSteps ? <StepsInput /> : 'Pasos de hoy.'}
         >
           {!showSteps && (
             <button className="btn" onClick={() => setShowSteps(true)} data-testid="today-steps-open">
               Anotar pasos
             </button>
           )}
-        </TodayRow>
+        </Tile>
 
-        <TodayRow
+        <Tile
+          className="tile-sm"
           testId="today-weight"
           plate={<Plate pct={weighedToday ? 1 : 0} color="var(--p-ink)" icon={Scale} done={weighedToday} />}
-          title={weighedToday ? `Peso de hoy: ${fmt(st.currentWeight, 1)} kg` : 'Pésate en ayunas'}
-          detail={weighedToday ? 'Listo. La app usa tu tendencia, no el número de un solo día.' : 'Al despertar, después de ir al baño. Tarda un minuto.'}
+          title={
+            <span data-testid="dash-weight">
+              {fmt(st.currentWeight, 1)} <span className="of">kg</span>
+            </span>
+          }
+          detail={
+            <>
+              <span className={weightDelta <= 0 ? 'delta-down' : 'delta-up'}>
+                {weightDelta > 0 ? '+' : ''}
+                {fmt(weightDelta, 1)} kg
+              </span>{' '}
+              desde que empezaste
+            </>
+          }
         >
           <button className={`btn ${weighedToday ? '' : 'primary'}`} onClick={() => setModal('peso')} data-testid="dash-log-weight">
-            <Scale /> {weighedToday ? 'Corregir' : 'Registrar peso'}
+            <Scale /> {weighedToday ? 'Corregir' : 'Pésate hoy'}
           </button>
-        </TodayRow>
-      </section>
+        </Tile>
 
-      <div className="today-more">
-        <PastDayButton />
-        <button className="btn sm ghost" onClick={() => setModal('recuperacion')}>
-          <Moon size={15} /> Cómo dormiste
-        </button>
-      </div>
+        <section className="tile tile-goal" data-testid="dash-bf">
+          <div className="tile-label">{comp.bf.isMeasured ? 'Grasa corporal (medida)' : 'Grasa corporal (estimado)'}</div>
+          <div className="goal-row">
+            <div className="stat-value">
+              {fmt(comp.bf.value, 1)}
+              <span className="unit">%</span>
+            </div>
+            <div className="goal-to">
+              meta <b>{profile.targetBodyFat} %</b>
+            </div>
+          </div>
+          <JourneyBar start={st.initialComposition.bf.value} current={comp.bf.value} goal={profile.targetBodyFat} />
+        </section>
 
-      <h2 className="today-h2">Cómo vas</h2>
-      <section className="progress-strip">
-        <div className="stat" data-testid="dash-weight">
-          <div className="stat-label">Peso</div>
-          <div className="stat-value">
-            {fmt(st.currentWeight, 1)}
-            <span className="unit">kg</span>
-          </div>
-          <div className="stat-foot">
-            <span className={weightDelta <= 0 ? 'delta-down' : 'delta-up'}>
-              {weightDelta > 0 ? '+' : ''}
-              {fmt(weightDelta, 1)} kg
-            </span>{' '}
-            desde que empezaste
-          </div>
-        </div>
-        <div className="stat" data-testid="dash-bf">
-          <div className="stat-label">{comp.bf.isMeasured ? 'Grasa corporal (medida)' : 'Grasa corporal (estimado)'}</div>
-          <div className="stat-value">
-            {fmt(comp.bf.value, 1)}
-            <span className="unit">%</span>
-          </div>
-          <div className="stat-foot">Meta: {profile.targetBodyFat} %</div>
-        </div>
-        <div className="stat">
-          <div className="stat-label">Llegas a tu meta</div>
+        <section className="tile tile-eta">
+          <div className="tile-label">Llegas a tu meta</div>
           <div className="stat-value small-value cap-first">{realEtaDate ? monthYear(realEtaDate) : planEtaDate ? monthYear(planEtaDate) : 'Ya llegaste'}</div>
-          <div className="stat-foot">
+          <div className="tile-detail">
             {real.status === 'ok' ? (
               <span data-testid="dash-real-eta">A tu ritmo real: ~{Math.round(daysBetween(today, realEtaDate!) / 7)} sem</span>
             ) : real.status === 'sin_perdida' ? (
@@ -274,20 +299,30 @@ export function Dashboard() {
               'Mantén lo logrado'
             )}
           </div>
+        </section>
+
+        <div className="tile-wrap tile-coach">
+          <CoachCard coach={coach} pending={data.adjustments.filter((a) => a.status === 'pendiente').length} />
         </div>
-      </section>
-      <div className="mb16">
-        <JourneyBar start={st.initialComposition.bf.value} current={comp.bf.value} goal={profile.targetBodyFat} />
+        <div className="tile-wrap tile-challenges">
+          <ChallengesCard />
+        </div>
+
+        <section className="tile tile-chart">
+          <div className="row between">
+            <h3 className="tile-title">Tu peso</h3>
+            <span className="tile-detail">Últimos 90 días</span>
+          </div>
+          <WeightTrendChart data={trend} goal={comp.goalWeight} />
+        </section>
       </div>
 
-      <div className="grid g2 mb16">
-        <CoachCard coach={coach} pending={data.adjustments.filter((a) => a.status === 'pendiente').length} />
-        <ChallengesCard />
+      <div className="today-more">
+        <PastDayButton />
+        <button className="btn sm ghost" onClick={() => setModal('recuperacion')}>
+          <Moon size={15} /> Cómo dormiste
+        </button>
       </div>
-
-      <Card title="Tu peso" hint="Últimos 90 días" className="mb16">
-        <WeightTrendChart data={trend} goal={comp.goalWeight} />
-      </Card>
 
       {modal === 'peso' && <BodyLogModal onClose={() => setModal(null)} />}
       {modal === 'recuperacion' && <RecoveryModal onClose={() => setModal(null)} />}

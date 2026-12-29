@@ -3277,7 +3277,7 @@ h3 {
 
 /* ───────── Hoy */
 .page.today {
-  max-width: 980px;
+  max-width: 1240px;
 }
 .today-head {
   margin: 4px 0 22px;
@@ -3511,4 +3511,231 @@ textarea {
 }
 .gym-btn.primary {
   color: var(--accent-ink);
+}
+
+/* ═════════ Bento: Hoy como cuadrícula de casillas de distintos tamaños ═════════ */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-flow: row dense;
+  gap: 14px;
+}
+.tile,
+.tile-wrap > .card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 20px 22px;
+  min-width: 0;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.tile-wrap {
+  display: flex;
+  min-width: 0;
+}
+.tile-wrap > .card {
+  flex: 1;
+  margin: 0;
+}
+.tile-top {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.tile-text {
+  min-width: 0;
+}
+.tile-title {
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1;
+}
+.tile-title .of {
+  font-size: 18px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.tile-detail {
+  color: var(--text-2);
+  font-size: 14px;
+  margin-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.tile-label {
+  color: var(--muted);
+  font-size: 14px;
+}
+.tile-actions {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-end;
+}
+.tile-actions .btn {
+  min-height: 44px;
+}
+.tile-actions .btn.icon {
+  width: 44px;
+  padding: 0;
+}
+.btn.lg {
+  min-height: 52px;
+  padding: 0 22px;
+  font-size: 16px;
+}
+
+/* Casilla principal: entreno del día */
+.tile-hero {
+  grid-column: span 4;
+  grid-row: span 2;
+  flex-direction: row;
+  align-items: stretch;
+  padding: 26px 28px;
+  background:
+    radial-gradient(120% 90% at 100% 100%, color-mix(in srgb, var(--p-red) 16%, transparent), transparent 60%),
+    var(--surface);
+}
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+.hero-copy .today-h1 {
+  font-size: clamp(40px, 4.6vw, 62px);
+}
+.hero-detail {
+  color: var(--text-2);
+  font-size: 16px;
+  margin: 0;
+  max-width: 34ch;
+}
+.hero-figure {
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.hero-figure .ex-anim {
+  border: 0;
+  border-radius: 18px;
+}
+.wplate.big {
+  width: 150px;
+  height: 150px;
+}
+.wplate.big svg {
+  width: 150px;
+  height: 150px;
+}
+.wplate.big .plate-icon svg,
+.wplate.big .wplate-icon svg {
+  width: 44px;
+  height: 44px;
+  position: static;
+}
+
+.tile-food {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+.next-meal {
+  width: 100%;
+  background: var(--surface-2);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+.next-meal-label {
+  color: var(--muted);
+  font-size: 13px;
+}
+.next-meal-title {
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.3;
+}
+.tile-sm {
+  grid-column: span 2;
+}
+.tile-goal {
+  grid-column: span 4;
+}
+.tile-eta {
+  grid-column: span 2;
+}
+.tile-coach,
+.tile-challenges {
+  grid-column: span 3;
+}
+.goal-row {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.goal-to {
+  color: var(--text-2);
+}
+.goal-to b {
+  color: var(--p-yellow);
+  font-family: var(--font-display);
+  font-size: 22px;
+}
+.tile-chart {
+  grid-column: 1 / -1;
+}
+.today-more {
+  margin: 16px 0 10px;
+}
+
+@media (max-width: 1000px) {
+  .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tile-hero,
+  .tile-food,
+  .tile-goal,
+  .tile-eta,
+  .tile-coach,
+  .tile-challenges {
+    grid-column: span 2;
+    grid-row: auto;
+  }
+  .tile-sm {
+    grid-column: span 1;
+  }
+  .tile-sm[data-testid='today-weight'] {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 560px) {
+  .bento {
+    grid-template-columns: 1fr;
+  }
+  .tile-sm,
+  .tile-sm[data-testid='today-weight'] {
+    grid-column: auto;
+  }
+  .tile-hero {
+    flex-direction: column;
+  }
+}
+
+/* El resto de la app con el mismo lenguaje bento: casillas redondeadas y separación uniforme. */
+.card {
+  border-radius: 22px;
+}
+.grid {
+  gap: 14px;
+}
+.journey {
+  margin-top: auto;
 }
