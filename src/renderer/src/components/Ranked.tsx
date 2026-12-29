@@ -6,6 +6,8 @@ import { Modal } from './ui';
 import { computeXp, LEAGUES, MISSED_DAY_PL, RANKS, XP_RULES, type Tier, type XpSummary } from '@shared/analytics/xp';
 import { stepsTarget } from '@shared/cardio/cardio';
 import { formatDateLong } from '@shared/utils';
+import { pendingMilestones } from '@shared/analytics/milestones';
+import { MILESTONES_SEEN_KEY, useMilestones } from './Milestones';
 
 const MEDALS = import.meta.glob('../assets/ranks/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 export const medalUrl = (tier: Tier) => MEDALS[`../assets/ranks/${tier}.webp`];
@@ -134,6 +136,8 @@ const SEEN = 'rank_seen';
 export function PromotionCelebration() {
   const { settings, setSetting } = useApp();
   const x = useXp();
+  // Una celebración a la vez: primero los hitos, luego el ascenso.
+  const milestonesPending = pendingMilestones(useMilestones(), settings[MILESTONES_SEEN_KEY] as string[] | undefined).length > 0;
   const idx = RANKS.findIndex((r) => r.name === x.rank.name);
   const seen = settings[SEEN] as number | undefined;
   const [busy, setBusy] = useState(false);
@@ -141,7 +145,7 @@ export function PromotionCelebration() {
   useEffect(() => {
     if (seen === undefined || idx < seen) void setSetting(SEEN, idx);
   }, [seen, idx]);
-  if (seen === undefined || idx <= seen || busy) return null;
+  if (seen === undefined || idx <= seen || busy || milestonesPending) return null;
   const prev = RANKS[seen];
   const newLeague = prev && prev.tier !== x.rank.tier;
   const close = async () => {

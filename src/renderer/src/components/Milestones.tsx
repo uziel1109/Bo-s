@@ -7,7 +7,8 @@ import { computeMilestones, nextMilestones, pendingMilestones, type Milestone, t
 import { formatDateShort } from '@shared/utils';
 import { restDoneAlert } from '../lib/gym';
 
-const KEY = 'milestones_seen';
+export const MILESTONES_SEEN_KEY = 'milestones_seen';
+const KEY = MILESTONES_SEEN_KEY;
 
 export const KIND_STYLE: Record<MilestoneKind, { icon: typeof Award; color: string }> = {
   peso: { icon: Scale, color: 'var(--m-cyan)' },
