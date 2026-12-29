@@ -49,6 +49,11 @@ const nav = async (k) => {
 };
 // Los hitos nuevos muestran una celebración a pantalla completa: se cierra sola en la prueba y se cuenta.
 const celebrations = [];
+const promos = [];
+await page.addLocatorHandler(page.getByTestId('rank-promo'), async () => {
+  promos.push((await page.locator('[data-testid=rank-promo] .rank-name').textContent()).trim());
+  await page.click('[data-testid=rank-promo-ok]');
+});
 await page.addLocatorHandler(page.getByTestId('milestone-celebration'), async () => {
   celebrations.push((await page.getByTestId('milestone-celebration').textContent()).slice(0, 80));
   await page.click('[data-testid=milestone-ok]');
@@ -311,6 +316,15 @@ try {
 
   console.log('▶ Hitos y fotos con guía');
   check(celebrations.length > 0, `Celebración de hitos mostrada (${celebrations[0] ?? 'ninguna'})`);
+  await nav('dashboard');
+  await page.waitForSelector('[data-testid=rank-tile]');
+  check(/(Hule|Bronce|Plata|Oro)/.test(await page.textContent('[data-testid=rank-name]')), `Rango visible en Hoy: ${await page.textContent('[data-testid=rank-name]')}`);
+  await page.click('[data-testid=rank-tile]');
+  await page.waitForSelector('[data-testid=league-list]');
+  check((await page.locator('[data-testid=league-list] .league').count()) === 8, 'Pantalla de rango con las 8 ligas');
+  await page.screenshot({ path: path.join(shots, `web-ipad-rango-${browserName}.png`) });
+  await page.keyboard.press('Escape');
+  check(promos.length > 0, `Ascenso de división celebrado (${promos[0] ?? 'ninguno'})`);
   await nav('progreso');
   await page.click('.tabs button:has-text("Hitos")');
   await page.waitForSelector('[data-testid=milestone-list] .milestone-row');

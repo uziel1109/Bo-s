@@ -12,6 +12,7 @@ import { stepsTarget } from '@shared/cardio/cardio';
 import { noTrainingActive } from '@shared/engine';
 import { getExercise } from '@shared/training/exercises';
 import { ExerciseAnimation } from '../components/ExerciseAnimation';
+import { RankTile } from '../components/Ranked';
 import { realPace } from '@shared/body/realPace';
 import { etaWithBreaks, nearGoal } from '@shared/nutrition/phases';
 import { DayKindBadge } from '../components/PhasesPanel';
@@ -270,6 +271,8 @@ export function Dashboard() {
             <Scale /> {weighedToday ? 'Corregir' : 'Pésate hoy'}
           </button>
         </Tile>
+
+        <RankTile />
 
         <section className="tile tile-goal" data-testid="dash-bf">
           <div className="tile-label">{comp.bf.isMeasured ? 'Grasa corporal (medida)' : 'Grasa corporal (estimado)'}</div>

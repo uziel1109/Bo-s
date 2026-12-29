@@ -4,6 +4,7 @@ import { useStore } from './store';
 import { Toasts } from './components/ui';
 import { AnimDebug } from './components/ExerciseAnimation';
 import { MilestoneCelebration } from './components/Milestones';
+import { PromotionCelebration } from './components/Ranked';
 import { Onboarding } from './pages/Onboarding';
 import { Dashboard } from './pages/Dashboard';
 import { Body } from './pages/Body';
@@ -150,6 +151,7 @@ export function App() {
         <Page key={page} />
       </main>
       <MilestoneCelebration />
+      <PromotionCelebration />
       <Toasts items={store.toasts} />
     </div>
   );

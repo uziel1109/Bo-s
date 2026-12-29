@@ -3666,10 +3666,9 @@ textarea {
 .tile-sm {
   grid-column: span 2;
 }
-.tile-goal {
-  grid-column: span 4;
-}
-.tile-eta {
+.tile-goal,
+.tile-eta,
+.tile-rank {
   grid-column: span 2;
 }
 .tile-coach,
@@ -3738,4 +3737,181 @@ textarea {
 }
 .journey {
   margin-top: auto;
+}
+
+/* ═════════ Ranked */
+:root {
+  --tier-hule: #8a9099;
+  --tier-bronce: #d08a55;
+  --tier-plata: #c9ced6;
+  --tier-oro: #f2c14e;
+  --tier-platino: #7fdcd2;
+  --tier-diamante: #7fa6ff;
+  --tier-maestro: #b47cff;
+  --tier-leyenda: #ff5a5f;
+}
+.tile-rank {
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background:
+    radial-gradient(90% 120% at 0% 0%, color-mix(in srgb, var(--rc) 22%, transparent), transparent 60%),
+    var(--surface);
+}
+.tile-rank:hover {
+  border-color: color-mix(in srgb, var(--rc) 50%, var(--border));
+}
+.rank-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rank-text {
+  flex: 1;
+  min-width: 0;
+}
+.rank-name {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--rc);
+}
+.rank-name.big {
+  font-size: 46px;
+}
+.rank-chev {
+  color: var(--muted);
+}
+.pl-up {
+  color: var(--ok);
+  font-weight: 600;
+}
+.rank-bar {
+  height: 10px;
+  border-radius: 99px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.rank-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--rc) 60%, transparent), var(--rc));
+  transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.rank-foot {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--p-yellow);
+  font-weight: 600;
+}
+.medal {
+  flex: none;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
+}
+.medal.dim {
+  filter: grayscale(1) brightness(0.45);
+}
+.rank-hero {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  padding: 16px;
+  border-radius: 20px;
+  background: radial-gradient(80% 140% at 0% 50%, color-mix(in srgb, var(--rc) 22%, transparent), transparent 70%), var(--surface-2);
+}
+.rank-hero > div {
+  flex: 1;
+}
+.pl-rules {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 18px;
+  margin-top: 8px;
+}
+.pl-rule,
+.pl-day {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+}
+.pl-rule b,
+.pl-day b {
+  color: var(--ok);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.pl-rule.lose b,
+.pl-day.lose b {
+  color: var(--danger);
+}
+.league-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.league {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+.league.current {
+  outline: 2px solid var(--p-yellow);
+}
+.league.locked b {
+  color: var(--muted);
+}
+@media (max-width: 760px) {
+  .pl-rules,
+  .league-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+.promo-card {
+  position: relative;
+  text-align: center;
+  padding: 30px 34px 26px;
+  border-radius: 28px;
+  width: min(420px, calc(100vw - 32px));
+  background: radial-gradient(90% 70% at 50% 20%, color-mix(in srgb, var(--rc) 30%, transparent), transparent 70%), var(--surface);
+  border: 1px solid color-mix(in srgb, var(--rc) 45%, var(--border));
+  animation: promoIn 0.5s cubic-bezier(0.2, 0.9, 0.2, 1.2) both;
+}
+.promo-medal {
+  display: grid;
+  place-items: center;
+  animation: medalSpin 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.promo-kicker {
+  color: var(--text-2);
+  margin-top: 6px;
+}
+.promo-card .btn {
+  margin-top: 14px;
+  width: 100%;
+}
+@keyframes promoIn {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes medalSpin {
+  from { transform: perspective(600px) rotateY(-540deg) scale(0.4); opacity: 0; }
+  to { transform: perspective(600px) rotateY(0) scale(1); opacity: 1; }
 }
