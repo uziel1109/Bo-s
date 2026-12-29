@@ -28,23 +28,44 @@ function useClock(period: number, playing: boolean) {
 
 const reduceMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+// Animaciones 3D modeladas y renderizadas en Blender (tools/blender): una tira de cuadros por movimiento,
+// de la posición inicial a la final. Si falta alguna, se usa la figura dibujada.
+const SPRITES = import.meta.glob('../assets/exercises/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+export const SPRITE_FRAMES = 14;
+export function spriteUrl(key: string): string | undefined {
+  return SPRITES[`../assets/exercises/${key}.webp`];
+}
+
+function Sprite({ url, t, label }: { url: string; t: number; label?: string }) {
+  const i = Math.round(Math.max(0, Math.min(1, t)) * (SPRITE_FRAMES - 1));
+  return (
+    <span
+      className="ex-sprite"
+      role={label ? 'img' : undefined}
+      aria-label={label}
+      style={{ backgroundImage: `url(${url})`, backgroundPosition: `${(i / (SPRITE_FRAMES - 1)) * 100}% 0` }}
+    />
+  );
+}
+
 export function ExerciseAnimation({ exerciseId, animKey, size = 220, autoplay = true, phase, still }: { exerciseId?: string; animKey?: string; size?: number; autoplay?: boolean; phase?: number; still?: boolean }) {
   const key = animKey ?? (exerciseId ? EXERCISE_ANIM[exerciseId] : undefined);
   const anim = key ? ANIMS[key] : null;
   const [playing, setPlaying] = useState(autoplay && !reduceMotion());
   const clock = useClock(anim?.period ?? 2.4, playing && phase == null);
-  if (!anim) return null;
+  if (!anim || !key) return null;
   const t = phase ?? (playing ? clock : 0.5);
+  const url = spriteUrl(key);
   if (still)
     // Miniatura estática (dentro de otro botón): sin controles.
     return (
-      <span className="ex-anim" style={{ width: size, height: size, display: 'inline-block' }} aria-hidden>
-        {anim.front ? <FrontFigure kind={anim.front} t={0.7} equip={anim.equip} /> : <SideFigure anim={anim} t={0.7} />}
+      <span className={`ex-anim ${url ? 'is-3d' : ''}`} style={{ width: size, height: size, display: 'inline-block' }} aria-hidden>
+        {url ? <Sprite url={url} t={0.7} /> : anim.front ? <FrontFigure kind={anim.front} t={0.7} equip={anim.equip} /> : <SideFigure anim={anim} t={0.7} />}
       </span>
     );
   return (
-    <button className="ex-anim" style={{ width: size, height: size }} onClick={() => setPlaying(!playing)} title={playing ? 'Pausar' : 'Reproducir'} aria-label="Animación del ejercicio" type="button">
-      {anim.front ? <FrontFigure kind={anim.front} t={anim.hold ? 0.5 : t} equip={anim.equip} /> : <SideFigure anim={anim} t={anim.hold ? t * 0.3 : t} />}
+    <button className={`ex-anim ${url ? 'is-3d' : ''}`} style={{ width: size, height: size }} onClick={() => setPlaying(!playing)} title={playing ? 'Pausar' : 'Reproducir'} aria-label="Animación del ejercicio" type="button" data-anim={key}>
+      {url ? <Sprite url={url} t={anim.hold && !anim.front ? t : anim.hold ? 0.5 : t} /> : anim.front ? <FrontFigure kind={anim.front} t={anim.hold ? 0.5 : t} equip={anim.equip} /> : <SideFigure anim={anim} t={anim.hold ? t * 0.3 : t} />}
       {!playing && phase == null && <span className="ex-anim-play">▶</span>}
     </button>
   );

@@ -38,10 +38,12 @@ if (browserName === 'chromium') await context.grantPermissions(['camera']);
 const page = await context.newPage();
 // En iPad la barra lateral está comprimida: primero se expande y luego se elige la sección.
 const nav = async (k) => {
-  const collapsed = await page.evaluate(() => matchMedia('(max-width: 1250px)').matches);
-  if (collapsed && !(await page.locator('[data-testid=sidebar].open').count())) {
-    await page.click('[data-testid=sidebar] .brand');
-    await page.waitForSelector('[data-testid=sidebar].open');
+  // Las secciones secundarias viven en «Más» cuando la barra es angosta (iPad).
+  if (!(await page.locator(`[data-testid=nav-${k}]`).isVisible())) {
+    await page.click('[data-testid=nav-more]');
+    await page.click(`[data-testid=more-${k}]`);
+    await page.waitForSelector('[data-testid=more-sheet]', { state: 'detached' });
+    return;
   }
   await page.click(`[data-testid=nav-${k}]`);
 };
@@ -69,14 +71,15 @@ try {
   check((await page.textContent('[data-testid=dash-weight]')).includes('92'), 'Perfil creado y panel visible');
   const noHScroll = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   check(noHScroll, 'Sin desplazamiento horizontal en iPad');
-  check((await page.locator('[data-testid=sidebar] .nav-item span:not(.icon-tile)').first().isVisible()) === false, 'Barra lateral comprimida (solo íconos)');
-  await page.click('[data-testid=sidebar] .brand');
-  await page.waitForSelector('[data-testid=sidebar].open');
-  check(await page.locator('[data-testid=sidebar] .nav-item span:not(.icon-tile)').first().isVisible(), 'Al tocarla se expande con los nombres');
+  check((await page.locator('[data-testid=sidebar] .nav-item:visible').count()) === 5, 'Barra con 4 secciones y «Más»');
+  check(await page.locator('[data-testid=nav-entrenamiento] .nav-label').isVisible(), 'Cada sección muestra su nombre');
+  await page.click('[data-testid=nav-more]');
+  await page.waitForSelector('[data-testid=more-sheet]');
+  check((await page.locator('[data-testid=more-sheet] .more-item').count()) === 7, '«Más» muestra las demás secciones');
   await page.screenshot({ path: path.join(shots, `web-ipad-menu-${browserName}.png`) });
-  await page.click('[data-testid=nav-cuerpo]');
-  await page.waitForFunction(() => !document.querySelector('[data-testid=sidebar].open'));
-  check(true, 'Al elegir una sección se vuelve a comprimir');
+  await page.click('[data-testid=more-cuerpo]');
+  await page.waitForSelector('[data-testid=more-sheet]', { state: 'detached' });
+  check(await page.locator('[data-testid=nav-more].active').count() === 1, 'Al elegir una sección de «Más» el panel se cierra y «Más» queda marcado');
   await nav('dashboard');
 
   await nav('nutricion');
@@ -466,7 +469,7 @@ try {
   await nav('dashboard');
 
   console.log('▶ Modo sin entrenamiento');
-  const kcalBefore = Number((await page.locator('[data-testid=dash-kcal]').locator('..').textContent()).split('/')[1]?.replace(/\D/g, '') || 0);
+  const kcalBefore = Number((await page.textContent('[data-testid=dash-kcal-target]')).replace(/\D/g, ''));
   await nav('entrenamiento');
   await page.click('[data-testid=no-training-open]');
   await page.waitForSelector('[data-testid=no-training-preview]');
@@ -475,7 +478,7 @@ try {
   check((await page.textContent('.page')).includes('está en pausa'), 'Rutina en pausa en modo sin entrenamiento');
   await nav('dashboard');
   await page.waitForSelector('[data-testid=no-training-banner]');
-  const kcalAfter = Number((await page.locator('[data-testid=dash-kcal]').locator('..').textContent()).split('/')[1]?.replace(/\D/g, '') || 0);
+  const kcalAfter = Number((await page.textContent('[data-testid=dash-kcal-target]')).replace(/\D/g, ''));
   check(kcalAfter > 0 && kcalAfter < kcalBefore, `Calorías del día bajan sin entrenar (${kcalBefore} → ${kcalAfter})`);
   await page.click('[data-testid=no-training-off]');
   await page.waitForFunction(() => !document.querySelector('[data-testid=no-training-banner]'));

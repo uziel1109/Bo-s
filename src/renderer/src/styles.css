@@ -1,4 +1,10 @@
 @import '@fontsource-variable/inter';
+@import '@fontsource/barlow/400.css';
+@import '@fontsource/barlow/500.css';
+@import '@fontsource/barlow/600.css';
+@import '@fontsource/barlow/700.css';
+@import '@fontsource/barlow-condensed/600.css';
+@import '@fontsource/barlow-condensed/700.css';
 
 :root,
 :root[data-theme='dark'] {
@@ -295,83 +301,6 @@ a {
   }
   .span3 {
     grid-column: span 2;
-  }
-}
-@media (max-width: 1250px) {
-  .app {
-    grid-template-columns: 72px 1fr;
-  }
-  /* Comprimida: solo íconos. Al tocarla se expande encima del contenido. */
-  .sidebar {
-    position: fixed;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: 72px;
-    z-index: 900;
-    padding-top: calc(18px + env(safe-area-inset-top));
-    transition: width 0.22s ease, box-shadow 0.22s ease;
-    overflow-x: hidden;
-    cursor: pointer;
-  }
-  .main {
-    grid-column: 2;
-  }
-  .sidebar.open {
-    width: 260px;
-    cursor: default;
-    background: var(--bg-2);
-    backdrop-filter: none;
-    box-shadow: 12px 0 40px rgba(0, 0, 0, 0.35);
-  }
-  .sidebar.open .nav-item > span:not(.icon-tile),
-  .sidebar.open .brand-text,
-  .sidebar.open .sidebar-foot {
-    display: block !important;
-    white-space: nowrap;
-  }
-  .sidebar.open .sidebar-foot {
-    white-space: normal;
-    min-width: 230px;
-  }
-  .sidebar.open .nav-item,
-  .sidebar.open .brand {
-    justify-content: flex-start;
-  }
-  .sidebar.open .nav-item > .badge {
-    position: static;
-    margin-left: auto !important;
-  }
-  .nav-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 899;
-    background: rgba(5, 7, 10, 0.35);
-    animation: fadein 0.2s ease both;
-  }
-  .nav-item > span:not(.icon-tile),
-  .brand-text,
-  .sidebar-foot {
-    display: none;
-  }
-  .nav-item {
-    justify-content: center;
-    position: relative;
-  }
-  /* Aviso de ajustes pendientes como punto sobre el ícono */
-  .nav-item > .badge {
-    display: inline-flex !important;
-    position: absolute;
-    top: 2px;
-    right: 6px;
-    height: 16px;
-    min-width: 16px;
-    padding: 0 4px;
-    font-size: 10px;
-    margin: 0 !important;
-  }
-  .brand {
-    justify-content: center;
   }
 }
 @media (max-width: 1100px) {
@@ -2980,3 +2909,606 @@ details.supp-group[open] > summary::after {
 .plan-style.rec { border-color: var(--accent, var(--m-lime)); box-shadow: 0 0 0 1px var(--accent, var(--m-lime)) inset; }
 .plan-style.rec b::after { content: ' · recomendado'; font-size: 12px; font-weight: 600; color: var(--accent, var(--m-lime)); }
 .meal-prep { display: block; font-size: 12px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+
+
+/* ═════════════════════════════════════════════════════════════════════
+   Rediseño «Gimnasio»: piso de hule, gis y discos de colores.
+   Los colores de los discos olímpicos (rojo 25, azul 20, amarillo 15, verde 10)
+   identifican cada cosa del día; el amarillo es la acción principal.
+   ═════════════════════════════════════════════════════════════════════ */
+:root,
+:root[data-theme='dark'] {
+  --p-red: #e0353d;
+  --p-blue: #3a7bf0;
+  --p-yellow: #f5bd1f;
+  --p-green: #2bb35e;
+  --p-ink: #9aa3ad;
+  --bg: #16181b;
+  --bg-2: #1b1e22;
+  --surface: #202328;
+  --surface-2: #272b31;
+  --surface-3: #30353c;
+  --border: #2c3138;
+  --border-strong: #3b414a;
+  --text: #eef0f2;
+  --text-2: #c2c7ce;
+  --muted: #8b929c;
+  --accent: #f5bd1f;
+  --accent-ink: #1d1500;
+  --accent-soft: rgba(245, 189, 31, 0.14);
+  --m-lime: #f5bd1f;
+  --m-green: #2bb35e;
+  --m-red: #e0353d;
+  --m-blue: #3a7bf0;
+  --anim-equip: #e0353d;
+  --glow: 0;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --font-body: 'Barlow', system-ui, -apple-system, sans-serif;
+}
+:root[data-theme='light'] {
+  --p-red: #c8202a;
+  --p-blue: #1f5fd1;
+  --p-yellow: #e9ad00;
+  --p-green: #16924a;
+  --p-ink: #2a2f36;
+  --bg: #eceef0;
+  --bg-2: #e3e6e9;
+  --surface: #ffffff;
+  --surface-2: #f5f6f7;
+  --surface-3: #e9ecef;
+  --border: #dde1e5;
+  --border-strong: #c8cdd3;
+  --text: #15181c;
+  --text-2: #3b424b;
+  --muted: #687079;
+  --accent: #a87800;
+  --accent-ink: #1d1500;
+  --accent-soft: rgba(233, 173, 0, 0.14);
+  --m-lime: #a87800;
+  --m-green: #16924a;
+  --m-red: #c8202a;
+  --m-blue: #1f5fd1;
+  --anim-equip: #c8202a;
+}
+
+body {
+  background: var(--bg);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  font-feature-settings: 'tnum';
+}
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: 0;
+  font-weight: 700;
+}
+h1 {
+  font-size: 34px;
+  line-height: 1.05;
+}
+h2 {
+  font-size: 22px;
+  line-height: 1.15;
+}
+h3 {
+  font-size: 18px;
+}
+.big-number,
+.mono {
+  font-family: var(--font-body);
+}
+.card {
+  background: var(--surface);
+  border-radius: 14px;
+  box-shadow: none;
+}
+.btn.primary {
+  background: var(--p-yellow);
+  color: var(--accent-ink);
+  border-color: transparent;
+  font-weight: 600;
+}
+.btn.primary:hover {
+  filter: brightness(1.06);
+}
+.btn {
+  font-family: var(--font-body);
+  font-weight: 500;
+  border-radius: 10px;
+}
+:focus-visible {
+  outline: 3px solid var(--p-blue);
+  outline-offset: 2px;
+}
+
+/* ───────── Navegación: barra con 4 secciones + «Más» */
+.app {
+  display: grid;
+  grid-template-columns: 216px 1fr;
+}
+.sidebar {
+  position: relative;
+  background: var(--bg-2);
+  backdrop-filter: none;
+  border-right: 1px solid var(--border);
+  padding: calc(16px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));
+  gap: 0;
+  width: auto;
+  cursor: default;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px 22px;
+}
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  background: none;
+  border-radius: 50%;
+}
+.bm-plate {
+  fill: var(--p-red);
+}
+.bm-hub {
+  fill: var(--bg-2);
+}
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.nav-primary,
+.nav-secondary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.nav-secondary {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: var(--text-2);
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  box-shadow: none;
+}
+.nav-item.sm {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 7px 12px;
+}
+.nav-item .nav-ico {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.nav-item.sm .nav-ico {
+  width: 17px;
+  height: 17px;
+}
+.nav-item:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+.nav-item.active {
+  background: var(--surface-2);
+  color: var(--text);
+  box-shadow: none;
+}
+.nav-item.active .nav-ico,
+.nav-item.active svg {
+  color: var(--p-yellow);
+}
+.nav-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--p-red);
+  margin-left: auto;
+}
+.nav-more {
+  display: none;
+}
+.nav-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 899;
+  background: rgba(8, 10, 12, 0.45);
+  animation: fadein 0.18s ease both;
+}
+.more-sheet {
+  position: fixed;
+  z-index: 900;
+  left: calc(104px + env(safe-area-inset-left));
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  width: min(360px, calc(100vw - 32px));
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 8px;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.55);
+  animation: sheetIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes sheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.more-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 11px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.more-item:hover,
+.more-item.active {
+  background: var(--surface-2);
+}
+.more-item > svg {
+  width: 20px;
+  height: 20px;
+  color: var(--text-2);
+  flex: none;
+}
+.more-item span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  flex: 1;
+}
+.more-item b {
+  font-weight: 600;
+}
+.more-item small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.more-foot {
+  margin: 6px 12px 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* iPad: riel con ícono y nombre; lo secundario vive en «Más». */
+@media (max-width: 1250px) {
+  .app {
+    grid-template-columns: 92px 1fr;
+  }
+  .sidebar {
+    padding-left: 8px;
+    padding-right: 8px;
+    align-items: stretch;
+  }
+  .brand {
+    justify-content: center;
+    padding: 4px 0 18px;
+  }
+  .brand-name {
+    display: none;
+  }
+  .nav-item {
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 4px 8px;
+    font-size: 15px;
+    text-align: center;
+    justify-content: center;
+  }
+  .nav-item .nav-ico {
+    width: 24px;
+    height: 24px;
+  }
+  .nav-dot {
+    position: absolute;
+    top: 8px;
+    right: 18px;
+  }
+  .nav-secondary {
+    display: none;
+  }
+  .nav-more {
+    display: flex;
+  }
+}
+/* Teléfono o iPad en vertical angosto: barra inferior. */
+@media (max-width: 760px) {
+  .app {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto;
+  }
+  .main {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .sidebar {
+    grid-row: 2;
+    flex-direction: row;
+    border-right: 0;
+    border-top: 1px solid var(--border);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    overflow: visible;
+  }
+  .brand {
+    display: none;
+  }
+  .nav-primary {
+    flex-direction: row;
+    flex: 1;
+  }
+  .nav-primary .nav-item {
+    flex: 1;
+  }
+  .more-sheet {
+    left: 16px;
+    right: 16px;
+    width: auto;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ───────── Hoy */
+.page.today {
+  max-width: 980px;
+}
+.today-head {
+  margin: 4px 0 22px;
+}
+.today-date {
+  color: var(--muted);
+  font-size: 15px;
+}
+.today-h1 {
+  font-size: clamp(40px, 5.4vw, 60px);
+  line-height: 0.98;
+  margin-top: 4px;
+  max-width: 16ch;
+}
+.today-goals {
+  margin-top: 12px;
+  color: var(--text-2);
+  font-size: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.today-list {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+}
+.today-row {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  gap: 18px;
+  align-items: center;
+  padding: 16px 20px;
+}
+.today-row + .today-row {
+  border-top: 1px solid var(--border);
+}
+.today-title {
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.today-detail {
+  color: var(--text-2);
+  margin-top: 2px;
+}
+.today-detail b {
+  color: var(--text);
+  font-weight: 600;
+}
+.today-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.today-actions .btn {
+  min-height: 44px;
+  padding: 0 16px;
+}
+.today-actions .btn.icon {
+  width: 44px;
+  padding: 0;
+}
+.today-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 14px 0 34px;
+}
+.today-h2 {
+  font-size: 26px;
+  margin-bottom: 12px;
+}
+
+/* Disco de pesa */
+.wplate {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  display: inline-grid;
+  place-items: center;
+}
+.wplate svg {
+  position: absolute;
+  inset: 0;
+}
+.wplate-face {
+  fill: color-mix(in srgb, var(--pc) 14%, var(--surface));
+}
+.wplate-track {
+  fill: none;
+  stroke: color-mix(in srgb, var(--pc) 22%, transparent);
+  stroke-width: 7;
+}
+.wplate-fill {
+  fill: none;
+  stroke: var(--pc);
+  stroke-width: 7;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.wplate-hub {
+  fill: var(--surface);
+}
+.wplate-icon {
+  position: relative;
+  color: var(--pc);
+  display: grid;
+}
+.wplate.done .wplate-face {
+  fill: var(--pc);
+}
+.wplate.done .wplate-hub {
+  fill: color-mix(in srgb, var(--pc) 70%, black);
+}
+.wplate.done .wplate-icon {
+  color: #fff;
+}
+.wplate.done .wplate-track,
+.wplate.done .wplate-fill {
+  stroke: transparent;
+}
+
+/* Cómo vas */
+.progress-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.stat {
+  background: var(--surface);
+  padding: 16px 20px 18px;
+}
+.stat-label {
+  color: var(--muted);
+  font-size: 14px;
+}
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1.05;
+  margin-top: 2px;
+}
+.stat-value.small-value {
+  font-size: 30px;
+  padding: 7px 0 4px;
+}
+.stat-value .unit {
+  font-size: 20px;
+  margin-left: 4px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.stat-foot {
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+@media (max-width: 760px) {
+  .today-row {
+    grid-template-columns: 52px 1fr;
+    gap: 14px;
+    padding: 14px 16px;
+  }
+  .wplate {
+    width: 52px;
+    height: 52px;
+  }
+  .today-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+  .progress-strip {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Animación 3D (tira de cuadros renderizada en Blender) */
+.ex-anim.is-3d {
+  padding: 0;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 38%, var(--surface-3), var(--surface-2) 70%);
+}
+.ex-sprite {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-repeat: no-repeat;
+  background-size: 1400% 100%;
+}
+:root[data-theme='light'] .ex-anim.is-3d {
+  background: radial-gradient(circle at 50% 38%, #d9dde2, #c3c9d0 75%);
+}
+
+/* Modo gimnasio con el mismo lenguaje: números condensados grandes, acción en amarillo. */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+.gym-count,
+.gym-value,
+.gym-round,
+.gym-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+.gym {
+  --m-cyan: var(--p-yellow);
+}
+.gym-btn.primary {
+  color: var(--accent-ink);
+}
