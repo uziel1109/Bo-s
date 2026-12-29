@@ -1,4 +1,5 @@
 // Registros rápidos reutilizables (peso/medidas, pasos, recuperación).
+import { Minus, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { BodyLog, RecoveryLog } from '@shared/types';
 import { Field, Modal, NumInput } from './ui';
@@ -22,6 +23,8 @@ export function BodyLogModal({ onClose, date: initialDate }: { onClose: () => vo
   const [date, setDate] = useState(initialDate ?? today);
   const existing = data.bodyLogs.find((l) => l.date === date);
   const [row, setRow] = useState<Partial<BodyLog>>(existing ?? {});
+  const lastLog = [...data.bodyLogs].filter((l) => l.weight && l.date < date).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+  const last = lastLog?.weight ?? data.profile.weightKg;
   const [showAll, setShowAll] = useState(!!existing && MEASURES.some((m) => existing[m.key] != null && m.key !== 'waist'));
 
   const save = async () => {
@@ -38,27 +41,34 @@ export function BodyLogModal({ onClose, date: initialDate }: { onClose: () => vo
 
   return (
     <Modal
-      title="Registrar peso y medidas"
+      title="Registra tu peso"
       onClose={onClose}
+      sheet
       footer={
-        <>
-          <button className="btn" onClick={onClose}>
-            Cancelar
-          </button>
-          <button className="btn primary" onClick={save} data-testid="bodylog-save">
-            Guardar
-          </button>
-        </>
+        <button className="btn primary block" onClick={save} data-testid="bodylog-save">
+          Guardar peso
+        </button>
       }
     >
       <div className="col" style={{ gap: 14 }}>
-        <div className="grid g2">
-          <Field label="Fecha">
-            <input type="date" className="input" value={date} max={today} onChange={(e) => { setDate(e.target.value); setRow(data.bodyLogs.find((l) => l.date === e.target.value) ?? {}); }} />
-          </Field>
-          <Field label="Peso (en ayunas)">
+        <div className="weight-stepper">
+          <button type="button" className="step-btn" aria-label="Menos 100 gramos" onClick={() => setRow({ ...row, weight: Math.round(((row.weight ?? last ?? 70) - 0.1) * 10) / 10 })}>
+            <Minus />
+          </button>
+          <div className="weight-big">
             <NumInput value={row.weight} onChange={(v) => setRow({ ...row, weight: v })} suffix="kg" step={0.1} testId="bodylog-weight" />
-          </Field>
+          </div>
+          <button type="button" className="step-btn" aria-label="Más 100 gramos" onClick={() => setRow({ ...row, weight: Math.round(((row.weight ?? last ?? 70) + 0.1) * 10) / 10 })}>
+            <Plus />
+          </button>
+        </div>
+        {lastLog && <div className="small muted center">La última vez: {lastLog.weight?.toFixed(1)} kg, {formatDateShort(lastLog.date)}</div>}
+        <div className="sheet-row">
+          <span>Cuándo</span>
+          <input type="date" className="input" value={date} max={today} onChange={(e) => { setDate(e.target.value); setRow(data.bodyLogs.find((l) => l.date === e.target.value) ?? {}); }} />
+        </div>
+        <p className="small muted center">Pésate en ayunas, después de ir al baño. Lo que importa es la tendencia de varios días, no el número de hoy.</p>
+        <div className="grid g2">
           <Field label="Cintura">
             <NumInput value={row.waist} onChange={(v) => setRow({ ...row, waist: v })} suffix="cm" step={0.1} testId="bodylog-waist" />
           </Field>

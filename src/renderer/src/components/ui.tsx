@@ -111,15 +111,16 @@ export function Alert({ kind = 'info', children }: { kind?: 'info' | 'warn' | 'd
   );
 }
 
-export function Modal({ title, onClose, children, footer, wide }: { title: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
+export function Modal({ title, onClose, children, footer, wide, sheet }: { title: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean; sheet?: boolean }) {
   useEffect(() => {
     const h = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', h);
     return () => window.removeEventListener('keydown', h);
   }, [onClose]);
   return (
-    <div className="modal-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={`modal ${wide ? 'wide' : ''}`} role="dialog">
+    <div className={`modal-back ${sheet ? 'sheet-back' : ''}`} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className={`modal ${wide ? 'wide' : ''} ${sheet ? 'sheet' : ''}`} role="dialog">
+        {sheet && <span className="sheet-grip" aria-hidden />}
         <div className="modal-head">
           <h2>{title}</h2>
           <button className="btn ghost icon" onClick={onClose} aria-label="Cerrar">

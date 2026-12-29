@@ -139,37 +139,35 @@ export function Dashboard() {
       </div>
 
       <div className="bento">
-        {/* Casilla principal: el entreno del día con su primer ejercicio animado en 3D */}
-        <section className="tile tile-hero" data-testid="today-training" style={{ ['--tc' as string]: 'var(--p-red)' }}>
-          <div className="hero-copy">
-            <div className="today-date cap-first">{formatDateLong(today)}</div>
+        {/* Casilla principal: escenario con el primer ejercicio del día en 3D */}
+        <section className="tile tile-hero" data-testid="today-training">
+          <div className="stage">
+            <div className="stage-date cap-first">{formatDateLong(today)}</div>
+            {todayDay && firstEx && !doneToday ? (
+              <ExerciseAnimation exerciseId={firstEx.id} size={300} />
+            ) : (
+              <Plate pct={doneToday ? 1 : 0} color="var(--p-red)" icon={todayDay ? Dumbbell : Moon} done={doneToday} big />
+            )}
+          </div>
+          <div className="stage-copy">
             <h1 className="today-h1">{headline}</h1>
             <p className="hero-detail">
               {todayDay
                 ? doneToday
                   ? nextDay
-                    ? `Próximo: ${nextDay.name}, ${DAY_NAMES[nextDay.weekday].toLowerCase()}.`
-                    : 'Buen trabajo.'
-                  : `${todayDay.exercises.length} ejercicios, unos ${todayDay.estMinutes} min.${firstEx ? ` Empiezas con ${firstEx.name.toLowerCase()}.` : ''}`
-                : `Camina o haz cardio suave.${nextDay ? ` Próximo: ${nextDay.name}, ${DAY_NAMES[nextDay.weekday].toLowerCase()}.` : ''}`}
+                    ? `Próximo: ${nextDay.name}, ${DAY_NAMES[nextDay.weekday].toLowerCase()}`
+                    : 'Buen trabajo'
+                  : `${todayDay.exercises.length} ejercicios · unos ${todayDay.estMinutes} min`
+                : `Camina o haz cardio suave${nextDay ? `. Próximo: ${nextDay.name}, ${DAY_NAMES[nextDay.weekday].toLowerCase()}` : ''}`}
             </p>
-            <div className="tile-actions">
-              {todayDay && !doneToday ? (
-                <button className="btn primary lg" onClick={() => navigate('entrenamiento')} data-testid="today-start">
-                  <Dumbbell /> Empezar entreno
-                </button>
-              ) : (
-                <button className="btn lg" onClick={() => navigate('entrenamiento')}>
-                  Ver entreno
-                </button>
-              )}
-            </div>
-          </div>
-          <div className="hero-figure">
-            {todayDay && firstEx && !doneToday ? (
-              <ExerciseAnimation exerciseId={firstEx.id} size={230} />
-            ) : (
-              <Plate pct={doneToday ? 1 : 0} color="var(--p-red)" icon={todayDay ? Dumbbell : Moon} done={doneToday} big />
+            {todayDay && !doneToday && (
+              <div className="ex-thumbs" aria-label="Ejercicios de hoy">
+                {todayDay.exercises.slice(0, 6).map((e) => (
+                  <span key={e.exerciseId} className="ex-thumb" title={getExercise(e.exerciseId)?.name}>
+                    <ExerciseAnimation exerciseId={e.exerciseId} size={64} still />
+                  </span>
+                ))}
+              </div>
             )}
           </div>
         </section>
@@ -189,14 +187,23 @@ export function Dashboard() {
             </>
           }
         >
-          {nextSlot ? (
+          <ul className="meal-steps" aria-label="Comidas de hoy">
+            {slots.map((m) => {
+              const kc = data.foodLogs.filter((l) => l.date === today && l.meal === m).reduce((acc, l) => acc + l.kcal, 0);
+              const done = loggedSlots.has(m);
+              return (
+                <li key={m} className={done ? 'done' : m === nextSlot ? 'next' : ''}>
+                  <span className="ms-dot">{done ? <Check size={14} /> : null}</span>
+                  <span className="grow">{MEAL_LABEL[m]}</span>
+                  <span className="ms-kcal">{done ? `${fmt(kc)} kcal` : m === nextSlot ? 'Sigue' : ''}</span>
+                </li>
+              );
+            })}
+          </ul>
+          {nextSlot && planned && (
             <div className="next-meal">
               <div className="next-meal-label">Sigue {MEAL_LABEL[nextSlot].toLowerCase()}</div>
-              <div className="next-meal-title">{planned ? planned.title : 'Registra lo que comas'}</div>
-            </div>
-          ) : (
-            <div className="next-meal">
-              <div className="next-meal-title">Ya registraste todas tus comidas.</div>
+              <div className="next-meal-title">{planned.title}</div>
             </div>
           )}
           <div className="row nowrap" style={{ gap: 8 }}>
@@ -324,6 +331,25 @@ export function Dashboard() {
         <PastDayButton />
         <button className="btn sm ghost" onClick={() => setModal('recuperacion')}>
           <Moon size={15} /> Cómo dormiste
+        </button>
+      </div>
+
+      <div className="fab-bar">
+        {todayDay && !doneToday ? (
+          <button className="btn fab" onClick={() => navigate('entrenamiento')} data-testid="today-start">
+            Iniciar entreno
+          </button>
+        ) : !weighedToday ? (
+          <button className="btn fab" onClick={() => setModal('peso')}>
+            Registra tu peso
+          </button>
+        ) : (
+          <button className="btn fab" onClick={() => navigate('nutricion')}>
+            Registra comida
+          </button>
+        )}
+        <button className="btn fab-round" onClick={() => setPhoto(true)} aria-label="Foto de tu comida" title="Foto de tu comida">
+          <Camera />
         </button>
       </div>
 
