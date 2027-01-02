@@ -31,6 +31,11 @@ El menú tiene cuatro secciones y un botón **Más**:
 - **Progreso** — gráficas, fotos y resúmenes.
 - **Más** — Mi cuerpo, Agua, Cardio, Suplementos, Coach (asistente y ajustes), Calendario y Ajustes. En la computadora estas secciones también aparecen debajo del menú. Un punto rojo en *Más* o en *Coach* indica que hay ajustes por revisar.
 
+Todas las secciones funcionan igual: arriba está lo que usas a diario (en Comer, tus comidas de hoy; en Entrenar, el entreno de hoy con **Comenzar**; en Progreso, tu peso) y abajo una lista corta con flechas para lo demás. Toca un renglón para abrirlo y el botón con la flecha para regresar. Los botones de arriba (por ejemplo *Mi plan de comidas* o *Mi rutina*) son atajos a lo más usado.
+
+- En **Entrenar**, el día, la fecha (ayer u otra) y el lugar (hotel, casa, parque) están en *Cambiar día, fecha o lugar*.
+- En **Comer**, cada comida tiene *Agregar* y la cámara; copiar de ayer, agregar de Mis platillos y guardar como frecuente están en el botón «⋯».
+
 ## 2. La rutina diaria (5 minutos)
 
 Todo se hace desde **Hoy**. Cada fila muestra un disco que se llena con tu avance y se marca con ✓ al cumplir la meta:
@@ -70,7 +75,7 @@ Cada afirmación lleva una etiqueta:
 
 ## 4. Nutrición
 
-Nutrición tiene 5 pestañas: *Registro diario*, *Plan y súper* (plan de comidas, lista del súper y preparación), *Fases y eventos*, *Alimentos y recetas* y *Objetivos*.
+Comer abre en tus comidas de hoy. En la lista de abajo están *Mi plan de comidas*, *Lista del súper*, *Cocinar para la semana*, *Mis platillos*, *Recetas*, *Buscar alimentos*, *Mis calorías y macros* y *Fases y eventos*.
 
 - **Objetivos:** explica de dónde sale cada número y la distribución por comida.
 - **Plan sencillo (si trabajas todo el día):** al generar el plan elige *Plan sencillo*. Son pocas comidas de 3–4 ingredientes que se repiten (el desayuno y las colaciones son iguales toda la semana; la comida y la cena alternan entre 2 opciones), así compras y cocinas una sola vez: el fin de semana cocinas la proteína y el arroz o la papa de los tuppers (≈ 1 h, ve *Preparación*) y entre semana solo armas o calientas. Cada comida dice cómo se prepara (*Sin cocinar*, *Del tupper*, *5 min*). *Otra* cambia esa comida en todos los días donde se repite. Puedes cambiar entre *Sencillo* y *Variado* arriba del plan.
@@ -97,7 +102,7 @@ Nutrición tiene 5 pestañas: *Registro diario*, *Plan y súper* (plan de comida
 - **Movilidad:** antes de la sesión aparece una rutina de 5–8 minutos elegida según los ejercicios del día (tobillo y cadera antes de pierna, hombro antes de torso). *Guiada* la reproduce con temporizador, animación y aviso al cambiar de ejercicio.
 - **Modo gimnasio:** durante la sesión toca *Modo gimnasio*: pantalla completa con un ejercicio a la vez, botones grandes de peso y repeticiones, *Serie hecha* y el descanso en grande con *+30 s* y *Saltar*. La pantalla no se apaga (iPadOS 16.4 o posterior) y al terminar el descanso suena un aviso. Sube el volumen y desactiva el modo silencio para oírlo.
 - **Modo sin entrenamiento:** en Entrenamiento, botón *Modo sin entrenamiento* (por 1, 2 o 4 semanas, o hasta que lo quites). Tu rutina queda en pausa (no aparece en el calendario, Hoy ni los retos) y tus calorías bajan a lo que gastas sin pesas ni cardio; antes de activarlo ves cuánto. La proteína no cambia y nunca se baja del mínimo seguro. Si tienes un plan con calorías fijas, el descuento se va ajustando conforme tu gasto real (calculado con tu peso y lo que comes) ya refleja que no entrenas. *Volver a entrenar* reactiva todo.
-- **Mesociclo (hipertrofia):** en Entrenamiento → *Mesociclo* inicia un bloque de 3 a 6 semanas más 1 de descarga. Cada semana te acercas un poco más al fallo (RIR 3 → 2 → 1 → 0; los compuestos nunca por debajo de 1). Al terminar el último ejercicio de cada músculo en la sesión, califícalo con 3 toques (bombeo, si llegaste adolorido y molestias en articulaciones). Con eso, cada músculo recibe para la siguiente semana +2, +1, 0 o −1 series (entre 6 y 20 series por semana en déficit). La pestaña muestra el volumen de cada músculo y por qué cambió. Al terminar, el siguiente bloque arranca con la mitad de lo que sumaste.
+- **Mesociclo (hipertrofia):** en Entrenar → *Mi bloque de semanas* inicia un bloque de 3 a 6 semanas más 1 de descarga. Cada semana te acercas un poco más al fallo (RIR 3 → 2 → 1 → 0; los compuestos nunca por debajo de 1). Al terminar el último ejercicio de cada músculo en la sesión, califícalo con 3 toques (bombeo, si llegaste adolorido y molestias en articulaciones). Con eso, cada músculo recibe para la siguiente semana +2, +1, 0 o −1 series (entre 6 y 20 series por semana en déficit). Esa sección muestra el volumen de cada músculo y por qué cambió. Al terminar, el siguiente bloque arranca con la mitad de lo que sumaste.
 - **Ejercicios para crecer:** la rutina prefiere ejercicios que cargan el músculo estirado (etiqueta *Gran estiramiento*), y al cambiar un ejercicio esos aparecen primero. Tus músculos prioritarios llevan una serie extra y van al inicio de la sesión.
 - **Técnicas avanzadas:** si las activas en el mesociclo, desde la semana 2 la última serie de los aislamientos ofrece myo-reps, serie descendente o parciales en estiramiento (ⓘ explica cómo hacerla). Anota las repeticiones extra; cuenta como una serie más.
 - **Por músculo:** muestra la tendencia de fuerza de cada músculo en 6 semanas, marca los estancados con una sugerencia (cambiar a un ejercicio con más estiramiento o sumar una serie) y los cambios de brazo, pecho, muslo y pantorrilla.

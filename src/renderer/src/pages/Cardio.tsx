@@ -33,7 +33,7 @@ export function Cardio() {
 
   return (
     <div className="page">
-      <Hero module="cardio" title="Cardio y actividad diaria" sub="Muévete todos los días; el cardio es un complemento." />
+      <Hero module="cardio" title="Cardio" sub="Muévete todos los días; el cardio es un complemento." />
       <div className="grid g2 mb16">
         <Card tight>
           <Stat label="Pasos hoy" value={fmt(stepsToday)} foot={`Meta: ${fmt(steps.target)}`} />
@@ -95,7 +95,7 @@ export function Cardio() {
           </tbody>
         </table>
       </Card>
-      <div className="grid g2">
+      <div className="grid g2 water-lower">
         <Card title="Registrar sesión de cardio">
           <div className="grid g2">
             <Field label="Fecha">
@@ -146,7 +146,7 @@ export function Cardio() {
             <Plus /> Registrar
           </button>
         </Card>
-        <Card title="Pasos de los últimos 14 días">
+        <Card title="Pasos de los últimos 14 días" className="tech">
           <SimpleBars data={last14} x="date" y="steps" name="Pasos" xFmt={(d) => formatDateShort(String(d))} height={220} color="var(--s3)" />
         </Card>
       </div>

@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Camera, Flame, Moon, Trash2, Upload } from 'lucide-react';
+import { Award, CalendarDays, Images, LineChart, Trophy, Camera, Flame, Moon, Trash2, Upload } from 'lucide-react';
 import { Hero } from '../components/visual';
 import { useApp, type PhotoRow } from '../store';
-import { Alert, Card, Empty, Field, fmt, Seg, Stat, Tabs } from '../components/ui';
+import { Alert, Card, Empty, Field, fmt, Seg, Stat, Tabs, Hub } from '../components/ui';
 import { SimpleLine, WeightTrendChart } from '../components/charts';
 import { RecoveryModal } from '../components/QuickLogs';
 import { weightTrend, isCompleteDay } from '@shared/analytics/trend';
@@ -19,31 +19,37 @@ import { MilestonesView } from '../components/Milestones';
 type Tab = 'graficas' | 'mensual' | 'hitos' | 'fotos' | 'comparar' | 'estadisticas' | 'recuperacion';
 
 export function Progress() {
-  const [tab, setTab] = useState<Tab>('graficas');
+  const [open, setOpen] = useState<Tab | null>(null);
   return (
     <div className="page">
-      <Hero module="progreso" title="Progreso" sub="Tus datos reales a lo largo del tiempo." />
-      <Tabs
-        value={tab}
-        onChange={setTab}
-        tabs={[
-          { value: 'graficas', label: 'Gráficas' },
-          { value: 'mensual', label: 'Resumen mensual' },
-          { value: 'hitos', label: 'Hitos' },
-          { value: 'fotos', label: 'Fotos' },
-          { value: 'comparar', label: 'Comparar fotos' },
-          { value: 'estadisticas', label: 'Estadísticas' },
-          { value: 'recuperacion', label: 'Recuperación' },
+      <Hub
+        title="Progreso"
+        open={open}
+        onOpen={setOpen}
+        pinned={['fotos', 'comparar']}
+        main={<ProgressMain />}
+        sections={[
+          { key: 'fotos', label: 'Fotos', hint: 'Tómate una cada semana', icon: Camera, render: () => <Photos /> },
+          { key: 'comparar', label: 'Antes y después', icon: Images, render: () => <Compare /> },
+          { key: 'graficas', label: 'Todas las gráficas', hint: 'Grasa, comida, medidas', icon: LineChart, render: () => <Charts /> },
+          { key: 'mensual', label: 'Resumen del mes', icon: CalendarDays, render: () => <MonthlyView /> },
+          { key: 'hitos', label: 'Logros', icon: Award, render: () => <MilestonesView /> },
+          { key: 'estadisticas', label: 'Récords de fuerza', hint: 'Estadísticas', icon: Trophy, render: () => <Stats /> },
+          { key: 'recuperacion', label: 'Sueño y recuperación', icon: Moon, render: () => <Recovery /> },
         ]}
       />
-      {tab === 'graficas' && <Charts />}
-      {tab === 'mensual' && <MonthlyView />}
-      {tab === 'hitos' && <MilestonesView />}
-      {tab === 'fotos' && <Photos />}
-      {tab === 'comparar' && <Compare />}
-      {tab === 'estadisticas' && <Stats />}
-      {tab === 'recuperacion' && <Recovery />}
     </div>
+  );
+}
+
+function ProgressMain() {
+  const { data, state: st, today } = useApp();
+  const trend = useMemo(() => weightTrend(data.bodyLogs).filter((x) => x.date >= addDays(today, -90)), [data.bodyLogs, today]);
+  const comp = st.composition;
+  return (
+    <Card title="Tu peso" hint="Últimos 90 días · la línea es tu tendencia real">
+      {trend.length ? <WeightTrendChart data={trend} goal={comp.goalWeight} /> : <Empty>Pésate unos días y aquí verás tu tendencia.</Empty>}
+    </Card>
   );
 }
 

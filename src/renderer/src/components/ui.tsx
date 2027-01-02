@@ -1,6 +1,6 @@
 // Componentes base de la interfaz.
-import { useEffect, type ReactNode } from 'react';
-import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, Info, MoreHorizontal, X, XCircle, type LucideIcon } from 'lucide-react';
 import type { Claim, ClaimKind } from '@shared/types';
 
 export function Card({ title, icon, hint, actions, children, className = '', tight }: { title?: ReactNode; icon?: ReactNode; hint?: ReactNode; actions?: ReactNode; children?: ReactNode; className?: string; tight?: boolean }) {
@@ -289,5 +289,106 @@ export function DetailsHint({ what = 'fórmulas, desgloses y evidencia' }: { wha
     >
       Mostrar detalles técnicos ({what})
     </button>
+  );
+}
+
+export interface HubSection<T extends string> {
+  key: T;
+  label: string;
+  hint?: ReactNode;
+  icon?: LucideIcon;
+  render: () => ReactNode;
+}
+
+/**
+ * Pantalla sencilla: título, lo principal a la vista y una lista corta de lo demás.
+ * Cada renglón abre su sección con un botón para regresar (en lugar de muchas pestañas).
+ */
+export function Hub<T extends string>({ title, actions, main, sections, open, onOpen, pinned = [] }: { title: ReactNode; actions?: ReactNode; main?: ReactNode; sections: HubSection<T>[]; open: T | null; onOpen: (k: T | null) => void; pinned?: T[] }) {
+  const cur = sections.find((s) => s.key === open);
+  useEffect(() => {
+    document.querySelector('.main')?.scrollTo({ top: 0 });
+  }, [open]);
+  if (cur)
+    return (
+      <div className="hub-section" data-testid={`hub-open-${cur.key}`}>
+        <div className="hub-head">
+          <button className="btn hub-back" onClick={() => onOpen(null)} data-testid="hub-back" aria-label={`Regresar a ${typeof title === 'string' ? title : 'inicio'}`}>
+            <ChevronLeft /> {title}
+          </button>
+        </div>
+        <h1 className="hub-title">{cur.label}</h1>
+        {cur.render()}
+      </div>
+    );
+  return (
+    <div className="hub">
+      <div className="hub-top">
+        <h1 className="hub-title">{title}</h1>
+        {actions && <div className="row">{actions}</div>}
+      </div>
+      {pinned.length > 0 && (
+        <div className="hub-pins">
+          {pinned.map((k) => {
+            const s = sections.find((x) => x.key === k);
+            return s ? (
+              <button key={k} className="btn" onClick={() => onOpen(k)} data-testid={`hub-pin-${k}`}>
+                {s.icon && <s.icon size={18} />} {s.label}
+              </button>
+            ) : null;
+          })}
+        </div>
+      )}
+      {main}
+      {sections.length > 0 && (
+        <div className="hub-list">
+          {sections.map((s) => (
+            <button key={s.key} className="hub-row" onClick={() => onOpen(s.key)} data-testid={`hub-${s.key}`}>
+              {s.icon && (
+                <span className="hub-ico">
+                  <s.icon size={20} />
+                </span>
+              )}
+              <span className="hub-label">{s.label}</span>
+              {s.hint != null && <span className="hub-hint">{s.hint}</span>}
+              <ChevronRight className="hub-chev" size={20} />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Menú «⋯» para acciones poco frecuentes. */
+export function MoreMenu({ items, label = 'Más opciones' }: { items: { label: string; icon?: LucideIcon; onClick: () => void; testid?: string }[]; label?: string }) {
+  const [open, setOpen] = useState(false);
+  if (!items.length) return null;
+  return (
+    <span className="more-menu">
+      <button className="btn sm ghost icon" onClick={() => setOpen((o) => !o)} aria-label={label} aria-expanded={open} title={label}>
+        <MoreHorizontal />
+      </button>
+      {open && (
+        <>
+          <span className="more-menu-back" onClick={() => setOpen(false)} />
+          <span className="more-menu-list" role="menu">
+            {items.map((it) => (
+              <button
+                key={it.label}
+                role="menuitem"
+                data-testid={it.testid}
+                onClick={() => {
+                  setOpen(false);
+                  it.onClick();
+                }}
+              >
+                {it.icon && <it.icon size={16} />} {it.label}
+              </button>
+            ))}
+          </span>
+        </>
+      )}
+    </span>
   );
 }

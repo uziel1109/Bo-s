@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Ban, Check, Plus, Trash2 } from 'lucide-react';
+import { Pill, Sparkles, Ban, Check, Plus, Trash2 } from 'lucide-react';
 import { Hero } from '../components/visual';
 import { useApp } from '../store';
-import { Alert, Card, Field, Tabs, Empty } from '../components/ui';
+import { Alert, Card, Field, Tabs, Empty, Hub } from '../components/ui';
 import { assessSupplements, CLASS_LABEL, NOT_RECOMMENDED, SUPPLEMENTS, type SuppAssessment, type SuppClass } from '@shared/supplements/supplements';
 import { REFERENCES } from '@shared/references';
 import { isCompleteDay } from '@shared/analytics/trend';
@@ -20,7 +20,7 @@ const GROUPS: { cls: SuppClass; title: string; sub?: string; color: string; show
 
 export function Supplements() {
   const { data, state: st, profile, today, stack, supplementLogs, reload, toast } = useApp();
-  const [tab, setTab] = useState<'analisis' | 'mis' | 'evitar'>('analisis');
+  const [sec, setSec] = useState<'analisis' | 'mis' | 'evitar' | null>(null);
   const days = dateRange(addDays(today, -6), today).map((d) => st.intake.get(d)).filter(isCompleteDay);
   const routineDay = data.routine?.days[0];
   const assessments = useMemo(
@@ -37,14 +37,7 @@ export function Supplements() {
   };
   const takenToday = (key: string) => supplementLogs.some((l) => l.date === today && l.supplement_key === key);
 
-  return (
-    <div className="page">
-      <Hero module="suplementos" title="Suplementación" sub="Lo que te puede servir según tus datos. Primero van comida, entrenamiento y sueño." />
-      <p className="small muted mb12 tech">Las dosis mostradas son las habitualmente estudiadas, no prescripciones; con cualquier condición médica o medicamento consulta a tu médico.</p>
-      <div>
-        <Tabs value={tab} onChange={setTab} tabs={[{ value: 'analisis', label: 'Análisis para ti' }, { value: 'mis', label: 'Lo que tomo' }, { value: 'evitar', label: 'No recomendados' }]} />
-      </div>
-      {tab === 'analisis' && (
+  const analisis = () => (
         <div className="col" style={{ gap: 16 }}>
           {GROUPS.map((g) => {
             const list = assessments.filter((a) => a.cls === g.cls);
@@ -90,8 +83,8 @@ export function Supplements() {
             );
           })}
         </div>
-      )}
-      {tab === 'mis' && (
+  );
+  const mis = () => (
         <div className="grid g2">
           <Card title="Mis suplementos">
             {stack.length === 0 && <Empty>No registras suplementos.</Empty>}
@@ -167,8 +160,8 @@ export function Supplements() {
             {!supplementLogs.length && <p className="muted small">Sin registros.</p>}
           </Card>
         </div>
-      )}
-      {tab === 'evitar' && (
+  );
+  const evitar = () => (
         <Card title="Productos que BODY OS no recomienda">
           <div className="col">
             {NOT_RECOMMENDED.map((n) => (
@@ -182,7 +175,19 @@ export function Supplements() {
             ))}
           </div>
         </Card>
-      )}
+  );
+  return (
+    <div className="page">
+      <Hub
+        title="Suplementos"
+        open={sec}
+        onOpen={setSec}
+        main={stack.length ? mis() : analisis()}
+        sections={[
+          ...(stack.length ? [{ key: 'analisis' as const, label: 'Qué te puede servir', icon: Sparkles, render: analisis }] : [{ key: 'mis' as const, label: 'Lo que tomo', icon: Pill, render: mis }]),
+          { key: 'evitar', label: 'No recomendados', icon: Ban, render: evitar },
+        ]}
+      />
       {open && (
         <div className="modal-back" onMouseDown={(e) => e.target === e.currentTarget && setOpen(null)}>
           <div className="modal wide">

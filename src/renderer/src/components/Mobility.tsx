@@ -21,36 +21,29 @@ export function useMobility(day: RoutineDay | null | undefined, injuries: BodyRe
 export function MobilityCard({ routine }: { routine: MobilityRoutine }) {
   const [guide, setGuide] = useState(false);
   return (
-    <Card
-      title={`Movilidad antes de entrenar · ${Math.round(routine.seconds / 60)} min`}
-      icon={<IconTile icon={StretchHorizontal} color="var(--m-violet)" size={28} />}
-      hint={routine.focus}
-      actions={
-        <button
-          className="btn sm primary"
-          onClick={() => {
-            unlockAudio();
-            setGuide(true);
-          }}
-          data-testid="mobility-start"
-        >
-          <Play size={14} /> Guiada
-        </button>
-      }
-    >
-      <div className="mobility-grid" data-testid="mobility-list">
-        {routine.drills.map((d) => (
-          <div key={d.id} className="row nowrap" style={{ gap: 10, alignItems: 'flex-start' }}>
-            <ExerciseAnimation animKey={d.anim} size={64} still />
-            <div>
-              <b className="small">{d.name}</b>
-              <div className="tiny muted">{d.dose}</div>
+    <div className="card mobility-row">
+      <div className="grow">
+        <b>Calentamiento · {Math.round(routine.seconds / 60)} min</b>
+        <div className="ex-thumbs left mt8" data-testid="mobility-list">
+          {routine.drills.map((d) => (
+            <div key={d.id} title={`${d.name} · ${d.dose}`}>
+              <ExerciseAnimation animKey={d.anim} size={52} still />
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
+      <button
+        className="btn"
+        onClick={() => {
+          unlockAudio();
+          setGuide(true);
+        }}
+        data-testid="mobility-start"
+      >
+        <Play size={16} /> Hacerlo guiado
+      </button>
       {guide && <MobilityGuide routine={routine} onClose={() => setGuide(false)} />}
-    </Card>
+    </div>
   );
 }
 

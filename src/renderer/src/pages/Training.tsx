@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Disc3, Flame, Check, Info, MapPin, Maximize2, Play, Plus, RefreshCw, Repeat, Search, Timer, Trash2, Trophy } from 'lucide-react';
+import { Activity, CalendarDays, Dumbbell, History as History_, Layers, TrendingUp, Disc3, Flame, Check, Info, MapPin, Maximize2, Play, Plus, RefreshCw, Repeat, Search, Timer, Trash2, Trophy } from 'lucide-react';
 import { Hero } from '../components/visual';
 import { useApp } from '../store';
-import { Alert, Card, Chips, Claims, DetailsHint, Empty, Field, fmt, Modal, NumInput, Seg, Stat, Tabs } from '../components/ui';
+import { Alert, Card, Chips, Claims, DetailsHint, Empty, Field, fmt, Hub, Modal, NumInput, Seg, Stat, Tabs } from '../components/ui';
 import { GymMode } from '../components/GymMode';
 import { NoTrainingBanner, NoTrainingButton } from '../components/NoTraining';
 import { takePendingDate } from '../lib/pendingDate';
@@ -30,34 +30,33 @@ function fmtRest(sec: number): string {
   return s ? `${m}:${String(s).padStart(2, '0')} min` : `${m} min`;
 }
 
-type Tab = 'sesion' | 'rutina' | 'meso' | 'progresion' | 'musculos' | 'ejercicios' | 'historial';
+type Tab = 'rutina' | 'meso' | 'progresion' | 'musculos' | 'ejercicios' | 'historial';
 
 export function Training() {
-  const [tab, setTab] = useState<Tab>('sesion');
+  const [open, setOpen] = useState<Tab | null>(null);
   return (
     <div className="page">
-      <Hero module="entrenamiento" title="Entrenamiento" sub="Rutina personalizada, registro de sesiones y sobrecarga progresiva." actions={<NoTrainingButton />} />
-      <NoTrainingBanner />
-      <Tabs
-        value={tab}
-        onChange={setTab}
-        tabs={[
-          { value: 'sesion', label: 'Sesión de hoy' },
-          { value: 'rutina', label: 'Mi rutina' },
-          { value: 'meso', label: 'Mesociclo' },
-          { value: 'progresion', label: 'Progresión' },
-          { value: 'musculos', label: 'Por músculo' },
-          { value: 'ejercicios', label: 'Ejercicios' },
-          { value: 'historial', label: 'Historial' },
+      <Hub
+        title="Entrenar"
+        actions={<NoTrainingButton />}
+        open={open}
+        onOpen={setOpen}
+        pinned={['rutina', 'historial']}
+        main={
+          <>
+            <NoTrainingBanner />
+            <SessionLogger />
+          </>
+        }
+        sections={[
+          { key: 'rutina', label: 'Mi rutina', hint: 'Días y ejercicios', icon: CalendarDays, render: () => <RoutineView /> },
+          { key: 'historial', label: 'Entrenos anteriores', icon: History_, render: () => <History /> },
+          { key: 'progresion', label: 'Cómo voy subiendo', hint: 'Pesos y récords', icon: TrendingUp, render: () => <ProgressionView /> },
+          { key: 'musculos', label: 'Series por músculo', icon: Activity, render: () => <MuscleView /> },
+          { key: 'meso', label: 'Mi bloque de semanas', hint: 'Mesociclo', icon: Layers, render: () => <MesocycleView /> },
+          { key: 'ejercicios', label: 'Ejercicios', hint: 'Cómo se hace cada uno', icon: Dumbbell, render: () => <Library /> },
         ]}
       />
-      {tab === 'sesion' && <SessionLogger />}
-      {tab === 'rutina' && <RoutineView />}
-      {tab === 'progresion' && <ProgressionView />}
-      {tab === 'meso' && <MesocycleView />}
-      {tab === 'musculos' && <MuscleView />}
-      {tab === 'ejercicios' && <Library />}
-      {tab === 'historial' && <History />}
     </div>
   );
 }
@@ -184,12 +183,28 @@ function SessionLogger() {
         {doneToday.length > 0 && <Alert kind="ok">Ya completaste hoy: {doneToday.map((s) => s.day_name).join(', ')}.</Alert>}
         {meso.active && meso.week && (
           <Alert kind={meso.week.deload ? 'info' : 'ok'}>
-            {meso.week.deload ? 'Semana de descarga del mesociclo: mitad de series, mismos pesos y lejos del fallo.' : `Mesociclo · semana ${meso.week.week} de ${meso.meso!.weeks}: compuestos a RIR ${rirForWeek(meso.week.week, meso.meso!.weeks, true)}, aislamientos a RIR ${rirForWeek(meso.week.week, meso.meso!.weeks, false)}. Las series ya incluyen los ajustes de tu retroalimentación.`}
+            {meso.week.deload ? 'Semana ligera: mitad de series, mismos pesos.' : `Semana ${meso.week.week} de ${meso.meso!.weeks} de tu bloque. Deja unas ${rirForWeek(meso.week.week, meso.meso!.weeks, true)} repeticiones en reserva.`}
           </Alert>
         )}
-        {deloadAccepted && !meso.active && <Alert kind="info">Semana de descarga activa: las series se reducen a la mitad manteniendo cargas similares.</Alert>}
-        <Card title="Iniciar sesión">
-          <div className="row">
+        {deloadAccepted && !meso.active && <Alert kind="info">Semana ligera: mitad de series, mismos pesos.</Alert>}
+        <div className="card session-hero" data-testid="session-hero">
+          <div className="stage session-stage">{adapted?.day.exercises[0] ? <ExerciseAnimation exerciseId={adapted.day.exercises[0].exerciseId} size={240} /> : null}</div>
+          <div className="stage-copy">
+            <h2 className="session-title">{adapted?.day.name ?? 'Elige un día'}</h2>
+            <div className="muted">
+              {adapted ? `${adapted.day.exercises.length} ejercicios · unos ${adapted.day.estMinutes} min` : ''}
+              {sessionDate !== today ? ` · ${formatDateShort(sessionDate)}` : ''}
+              {place !== 'gimnasio' ? ` · ${place === 'personalizado' ? 'tu equipo' : LOCATIONS[place].label}` : ''}
+            </div>
+            {!defaultDay && sessionDate === today && <div className="small muted mt8">Hoy es descanso. Si quieres, adelanta una sesión.</div>}
+            <button className="btn primary lg mt16" onClick={start} data-testid="session-start">
+              <Play /> Comenzar
+            </button>
+          </div>
+        </div>
+        <details className="card opts" data-testid="session-options">
+          <summary>Cambiar día, fecha o lugar</summary>
+          <div className="col mt12" style={{ gap: 14 }}>
             <select className="input" style={{ maxWidth: 380 }} value={dayKey ?? ''} onChange={(e) => setDayKey(e.target.value)} data-testid="session-day">
               {routine.days.map((d) => (
                 <option key={d.key} value={d.key}>
@@ -197,49 +212,43 @@ function SessionLogger() {
                 </option>
               ))}
             </select>
-            <button className="btn primary" onClick={start} data-testid="session-start">
-              <Play /> Comenzar
-            </button>
-          </div>
-          <div className="row mt12" style={{ gap: 8 }}>
-            <span className="small muted">Fecha:</span>
-            <Seg
-              value={sessionDate === today ? 'hoy' : sessionDate === addDays(today, -1) ? 'ayer' : 'otro'}
-              onChange={(v) => {
-                if (v === 'otro') return;
-                const d = v === 'hoy' ? today : addDays(today, -1);
-                setSessionDate(d);
-                const rd = routine.days.find((x) => x.weekday === new Date(d + 'T12:00:00').getDay());
-                if (rd) setDayKey(rd.key);
-              }}
-              options={[{ value: 'hoy', label: 'Hoy' }, { value: 'ayer', label: 'Ayer' }, { value: 'otro', label: 'Otra fecha' }]}
-            />
-            <input type="date" className="input" style={{ width: 170 }} value={sessionDate} max={today} onChange={(e) => e.target.value && setSessionDate(e.target.value)} data-testid="session-date" />
-          </div>
-          {sessionDate !== today && <p className="small mt8">Registrarás una sesión del <b>{formatDateShort(sessionDate)}</b>. Anota los pesos y repeticiones que hiciste ese día.</p>}
-          {!defaultDay && sessionDate === today && <p className="small muted mt8">Hoy no está programado un entrenamiento de fuerza; puedes adelantar o recuperar una sesión.</p>}
-          <div className="mt16">
-            <div className="small" style={{ fontWeight: 650, marginBottom: 6 }}>
-              <MapPin size={14} style={{ verticalAlign: -2 }} /> ¿Dónde entrenas hoy?
+            <div className="row" style={{ gap: 8 }}>
+              <Seg
+                value={sessionDate === today ? 'hoy' : sessionDate === addDays(today, -1) ? 'ayer' : 'otro'}
+                onChange={(v) => {
+                  if (v === 'otro') return;
+                  const d = v === 'hoy' ? today : addDays(today, -1);
+                  setSessionDate(d);
+                  const rd = routine.days.find((x) => x.weekday === new Date(d + 'T12:00:00').getDay());
+                  if (rd) setDayKey(rd.key);
+                }}
+                options={[{ value: 'hoy', label: 'Hoy' }, { value: 'ayer', label: 'Ayer' }, { value: 'otro', label: 'Otra fecha' }]}
+              />
+              <input type="date" className="input" style={{ width: 170 }} value={sessionDate} max={today} onChange={(e) => e.target.value && setSessionDate(e.target.value)} data-testid="session-date" />
             </div>
-            <Seg value={place} onChange={setPlace} options={[{ value: 'gimnasio', label: 'Mi gimnasio' }, ...Object.entries(LOCATIONS).map(([k, v]) => ({ value: k as LocationKey, label: v.label })), { value: 'personalizado', label: 'Elegir equipo' }]} />
-            {place === 'personalizado' && (
-              <div className="mt8">
-                <Chips value={customEq} onChange={setCustomEq} options={(Object.keys(EQUIPMENT_LABEL) as Equipment[]).map((k) => ({ value: k, label: EQUIPMENT_LABEL[k] }))} />
+            <div>
+              <div className="small" style={{ fontWeight: 650, marginBottom: 6 }}>
+                <MapPin size={14} style={{ verticalAlign: -2 }} /> ¿Dónde entrenas?
               </div>
-            )}
-            {adapted && adapted.changes.length > 0 && (
-              <div className="col mt12" style={{ gap: 4 }} data-testid="travel-changes">
-                {adapted.changes.map((c) => (
-                  <div key={c.from.exerciseId} className="small">
-                    <span className="muted">{c.from.name}</span> → {c.to ? <b>{c.to.name}</b> : <i className="muted">se omite</i>} <span className="tiny muted">· {c.reason}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-            {adapted && placeEq && adapted.changes.length === 0 && <p className="small muted mt8">Con ese equipo puedes hacer tu sesión tal cual.</p>}
+              <Seg value={place} onChange={setPlace} options={[{ value: 'gimnasio', label: 'Mi gimnasio' }, ...Object.entries(LOCATIONS).map(([k, v]) => ({ value: k as LocationKey, label: v.label })), { value: 'personalizado', label: 'Elegir equipo' }]} />
+              {place === 'personalizado' && (
+                <div className="mt8">
+                  <Chips value={customEq} onChange={setCustomEq} options={(Object.keys(EQUIPMENT_LABEL) as Equipment[]).map((k) => ({ value: k, label: EQUIPMENT_LABEL[k] }))} />
+                </div>
+              )}
+              {adapted && adapted.changes.length > 0 && (
+                <div className="col mt12" style={{ gap: 4 }} data-testid="travel-changes">
+                  {adapted.changes.map((c) => (
+                    <div key={c.from.exerciseId} className="small">
+                      <span className="muted">{c.from.name}</span> → {c.to ? <b>{c.to.name}</b> : <i className="muted">se omite</i>}
+                    </div>
+                  ))}
+                </div>
+              )}
+              {adapted && placeEq && adapted.changes.length === 0 && <p className="small muted mt8">Con ese equipo puedes hacer tu sesión tal cual.</p>}
+            </div>
           </div>
-        </Card>
+        </details>
         {mobility && <MobilityCard routine={mobility} />}
         {adapted && <DayPreview day={adapted.day} />}
       </div>

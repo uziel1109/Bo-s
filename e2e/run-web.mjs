@@ -58,6 +58,11 @@ await page.addLocatorHandler(page.getByTestId('milestone-celebration'), async ()
   celebrations.push((await page.getByTestId('milestone-celebration').textContent()).slice(0, 80));
   await page.click('[data-testid=milestone-ok]');
 });
+// Cada pantalla muestra lo principal y una lista corta; «sec» abre una sección (o regresa a lo principal).
+const sec = async (k) => {
+  if (await page.locator('[data-testid=hub-back]').isVisible()) await page.click('[data-testid=hub-back]');
+  if (k !== 'main') await page.click(`[data-testid=hub-${k}]`);
+};
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('dialog', (d) => d.accept());
@@ -101,8 +106,7 @@ try {
 
   console.log('▶ Lista del súper');
   await nav('nutricion');
-  await page.click('.tabs button:has-text("Plan y súper")');
-  await page.click('.tabs.sub button:has-text("Plan de comidas")');
+  await sec('plan');
   await page.click('[data-testid=gen-mealplan]');
   console.log('▶ Quitar alimentos del plan deslizando');
   const swipe = async (frac) => {
@@ -155,13 +159,12 @@ try {
   await page.reload();
   await page.waitForSelector('[data-testid=dash-weight]', { timeout: 20000 });
   await nav('nutricion');
-  await page.click('.tabs button:has-text("Plan y súper")');
-  await page.click('.tabs.sub button:has-text("Lista del súper")');
+  await sec('super');
   await page.waitForSelector('.shop-item');
   check((await page.locator('.shop-item.done').count()) === 1, 'La lista y lo marcado persisten tras recargar');
 
   console.log('▶ Plan sencillo (días de trabajo)');
-  await page.click('.tabs.sub button:has-text("Plan de comidas")');
+  await sec('plan');
   await page.click('.seg button:has-text("Sencillo")');
   await page.waitForSelector('[data-testid=meal-prep]');
   const cards = await page.locator('.meal-card').count();
@@ -240,6 +243,7 @@ try {
   await page.click('button:has-text("Descartar")');
 
   console.log('▶ Entreno en otro lado, movilidad y modo gimnasio');
+  await page.click('[data-testid=session-options] summary');
   await page.click('.seg button:has-text("Casa con mancuernas")');
   await page.waitForSelector('[data-testid=travel-changes]');
   check((await page.locator('[data-testid=travel-changes] > div').count()) > 0, `Sesión adaptada al equipo de casa (${await page.locator('[data-testid=travel-changes] > div').count()} cambios)`);
@@ -266,14 +270,13 @@ try {
 
   console.log('▶ Fases, recetas, preparación y saciedad');
   await nav('nutricion');
-  await page.click('.tabs button:has-text("Fases y eventos")');
+  await sec('fases');
   await page.fill('[data-testid=event-name]', 'Boda');
   await page.click('[data-testid=event-add]');
   await page.waitForSelector('[data-testid=event-row]');
   check((await page.textContent('[data-testid=event-row]')).includes('Boda'), 'Evento agregado con su objetivo de calorías');
   await page.screenshot({ path: path.join(shots, `web-ipad-fases-${browserName}.png`) });
-  await page.click('.tabs button:has-text("Plan y súper")');
-  await page.click('.tabs.sub button:has-text("Plan de comidas")');
+  await sec('plan');
   await page.locator('[data-testid=meal-recipe]').first().click();
   await page.waitForSelector('[data-testid=recipe-option]');
   const nRecipes = await page.locator('[data-testid=recipe-option]').count();
@@ -281,11 +284,11 @@ try {
   await page.locator('[data-testid=recipe-option] button').first().click();
   await page.waitForTimeout(300);
   check((await page.locator('.card-head', { hasText: /porci/ }).count()) > 0, 'La comida del plan se cambió por una receta con porciones ajustadas');
-  await page.click('.tabs button:has-text("Preparación")');
+  await sec('prep');
   await page.waitForSelector('[data-testid=prep-batches]');
   check((await page.locator('[data-testid=prep-container]').count()) > 0, `Preparación en lote: ${await page.locator('[data-testid=prep-container]').count()} recipientes`);
   await page.screenshot({ path: path.join(shots, `web-ipad-preparacion-${browserName}.png`) });
-  await page.click('.tabs button:has-text("Registro diario")');
+  await sec('main');
   await page.click('[data-testid=sat-desayuno-4]');
   await page.waitForSelector('text=comidas calificadas');
   check(true, 'Saciedad calificada y análisis visible');
@@ -303,7 +306,7 @@ try {
     };
   });
   await nav('progreso');
-  await page.click('.tabs button:has-text("Resumen mensual")');
+  await sec('mensual');
   await page.waitForSelector('[data-testid=monthly-card]');
   await page.click('[data-testid=monthly-save]');
   await page.waitForFunction(() => window.__saved, null, { timeout: 10000 });
@@ -326,11 +329,11 @@ try {
   await page.keyboard.press('Escape');
   check(promos.length > 0, `Ascenso de división celebrado (${promos[0] ?? 'ninguno'})`);
   await nav('progreso');
-  await page.click('.tabs button:has-text("Hitos")');
+  await sec('hitos');
   await page.waitForSelector('[data-testid=milestone-list] .milestone-row');
   check((await page.locator('[data-testid=milestone-list] .milestone-row').count()) > 0, `Línea de tiempo con ${await page.locator('[data-testid=milestone-list] .milestone-row').count()} hitos`);
   if (browserName === 'chromium') {
-    await page.click('.tabs button:has-text("Fotos")');
+    await sec('fotos');
     const before = await page.locator('.photo').count();
     await page.click('[data-testid=ghost-open]');
     await page.waitForSelector('[data-testid=ghost-silhouette]');
@@ -359,16 +362,17 @@ try {
   await page.waitForFunction(() => /750 ml registrados/.test(document.querySelector('[data-testid=past-day]')?.textContent ?? ''));
   check(true, `Agua registrada en el día anterior (${ayer})`);
   await page.click('[data-testid=past-food]');
-  await page.waitForSelector('[data-testid=log-yesterday], .tabs');
+  await page.waitForSelector('[data-testid=log-yesterday], .hub');
   check((await page.inputValue('.page input[type=date]')) === ayer, 'Registro de comida abierto en el día anterior');
   await nav('entrenamiento');
+  await page.click('[data-testid=session-options] summary');
   await page.click('.seg button:has-text("Ayer")');
   check((await page.inputValue('[data-testid=session-date]')) === ayer, 'Sesión de entrenamiento con fecha de ayer');
   await page.click('.seg button:has-text("Hoy")');
 
   console.log('▶ IA gratis: copiar instrucciones y pegar la respuesta de la app de Claude');
   await nav('nutricion');
-  await page.click('.tabs button:has-text("Registro diario")');
+  await sec('main');
   await page.click('[data-testid=photo-comida]');
   await page.waitForSelector('[data-testid=manual-ai]');
   await page.fill('[data-testid=manual-desc]', 'arroz con pollo');
@@ -404,8 +408,7 @@ try {
   check(dsh.linked === dsh.items && dsh.items >= 4, `El registro del día queda ligado al platillo (${dsh.linked} alimentos)`);
   await page.waitForSelector('[data-testid=meal-dish] img');
   check(true, 'El registro diario muestra la foto del platillo');
-  await page.click('.tabs button:has-text("Alimentos y recetas")');
-  await page.click('.tabs.sub button:has-text("Mis platillos")');
+  await sec('platillos');
   await page.waitForSelector('[data-testid=dish-card]');
   check((await page.locator('[data-testid=dish-card]').count()) === 2, 'Mis platillos muestra los 2 platillos');
   await page.waitForFunction(() => [...document.querySelectorAll('[data-testid=dish-card] img')].some((i) => i.complete && i.naturalWidth > 0));
@@ -425,7 +428,7 @@ try {
   await page.reload({ waitUntil: 'load' });
   await page.waitForSelector('[data-testid=dash-kcal]', { timeout: 20000 });
   await nav('progreso');
-  await page.click('.tabs button:has-text("Fotos")');
+  await sec('fotos');
   await page.waitForTimeout(300);
   const progressPhotos = await page.evaluate(async () => (await window.bodyos.invoke('db:list', 'photos')).filter((p) => p.pose !== 'comida').length);
   check((await page.locator('.photo-grid .photo').count()) === progressPhotos, `Las fotos de comida no se mezclan con las de progreso (${progressPhotos} de progreso)`);
@@ -436,14 +439,14 @@ try {
 
   console.log('▶ Hipertrofia: mesociclo, retroalimentación y RIR');
   await nav('entrenamiento');
-  await page.click('.tabs button:has-text("Mesociclo")');
+  await sec('meso');
   await page.click('.seg button:has-text("Esta semana")');
   await page.click('[data-testid=meso-start]');
   await page.waitForSelector('[data-testid=meso-volume]');
   await page.screenshot({ path: path.join(shots, `web-ipad-mesociclo-${browserName}.png`), fullPage: true });
   check((await page.textContent('[data-testid=meso-weeks]')).includes('Descarga'), 'Mesociclo iniciado con semanas de RIR progresivo y descarga');
-  await page.click('.tabs button:has-text("Sesión de hoy")');
-  check((await page.textContent('.page')).includes('Mesociclo · semana 1'), 'La sesión muestra la semana y el RIR del mesociclo');
+  await sec('main');
+  check((await page.textContent('.page')).includes('Semana 1 de'), 'La sesión muestra la semana y el RIR del mesociclo');
   await page.click('[data-testid=session-start]');
   await page.waitForSelector('[data-testid=ex-0]');
   let fbShown = false;
@@ -467,7 +470,7 @@ try {
   }
   await page.screenshot({ path: path.join(shots, `web-ipad-hipertrofia-${browserName}.png`) });
   await page.click('button:has-text("Descartar")');
-  await page.click('.tabs button:has-text("Mesociclo")');
+  await sec('meso');
   await page.click('[data-testid=rir-test-open]');
   await page.fill('.modal input[type=number]', '25');
   await page.click('.modal button:has-text("Listo")');
@@ -477,7 +480,7 @@ try {
   await page.click('[data-testid=rir-save]');
   await page.waitForSelector('[data-testid=rir-bias]');
   check((await page.textContent('[data-testid=rir-bias]')).includes('lejos del fallo'), 'Calibración de RIR: detecta que te quedas lejos del fallo');
-  await page.click('.tabs button:has-text("Por músculo")');
+  await sec('musculos');
   await page.waitForSelector('text=Fuerza por músculo');
   check(true, 'Panel de progreso por músculo visible');
   await nav('dashboard');
@@ -506,7 +509,7 @@ try {
 
   console.log('▶ Respaldo y restauración');
   await nav('config');
-  await page.click('.tabs button:has-text("Datos y respaldos")');
+  await sec('datos');
   const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), page.click('button:has-text("Crear respaldo")')]);
   const backupPath = path.join(shots, 'web-respaldo.bodyos');
   await dl.saveAs(backupPath);

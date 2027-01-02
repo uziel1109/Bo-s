@@ -24,11 +24,19 @@ const check = (cond, msg) => {
   }
 };
 
+// Cada pantalla muestra lo principal y una lista corta; «sec» abre una sección (o regresa a lo principal).
+let curWin;
+const sec = async (k) => {
+  if (await curWin.locator('[data-testid=hub-back]').isVisible()) await curWin.click('[data-testid=hub-back]');
+  if (k !== 'main') await curWin.click(`[data-testid=hub-${k}]`);
+};
+
 async function launch() {
   const app = await electron.launch({ executablePath: electronPath, args: [path.join(root, 'out/main/index.js'), '--no-sandbox'], env: { ...process.env, BODYOS_USER_DATA: userData } });
   const win = await app.firstWindow();
   await win.addLocatorHandler(win.getByTestId('milestone-celebration'), async () => win.click('[data-testid=milestone-ok]'));
   await win.addLocatorHandler(win.getByTestId('rank-promo'), async () => win.click('[data-testid=rank-promo-ok]'));
+  curWin = win;
   const errors = [];
   win.on('pageerror', (e) => errors.push(e.message));
   win.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -89,8 +97,7 @@ async function main() {
 
   console.log('▶ Plan de comidas');
   await win.click('[data-testid=nav-nutricion]');
-  await win.click('.tabs button:has-text("Plan y súper")');
-  await win.click('.tabs.sub button:has-text("Plan de comidas")');
+  await sec('plan');
   await win.click('[data-testid=gen-mealplan]');
   await win.waitForSelector('text=Día 1: totales vs objetivo');
   await shot(win, '05-plan-comidas');
@@ -122,18 +129,18 @@ async function main() {
     await shot(win, `07-${p}`);
   }
   await win.click('[data-testid=nav-cuerpo]');
-  await win.click('.tabs button:has-text("Simulador")');
+  await sec('simulador');
   await win.waitForTimeout(300);
   await shot(win, '08-simulador');
   await win.click('[data-testid=nav-ia]');
-  await win.click('.tabs button:has-text("Asistente")');
+  await sec('main');
   await win.click('[data-testid=q-falta]');
   await win.waitForTimeout(200);
   await shot(win, '09-asistente');
   check(await win.isVisible('text=Grasa a perder'), 'El asistente responde con datos del usuario');
   // Tema claro
   await win.click('[data-testid=nav-config]');
-  await win.click('.tabs button:has-text("Apariencia")');
+  await sec('apariencia');
   await win.click('.seg button:has-text("Claro")');
   await win.waitForTimeout(300);
   await win.click('[data-testid=nav-dashboard]');
@@ -150,7 +157,7 @@ async function main() {
   check((await win.textContent('[data-testid=dash-kcal]')).replace(/\D/g, '') === '330', 'Las comidas persisten tras reiniciar');
   check((await win.evaluate(() => document.documentElement.dataset.theme)) === 'light', 'La preferencia de tema persiste');
   await win.click('[data-testid=nav-entrenamiento]');
-  await win.click('.tabs button:has-text("Historial")');
+  await sec('historial');
   await win.waitForTimeout(300);
   check((await win.locator('table.table tbody tr').count()) >= 1, 'La sesión de entrenamiento persiste');
   await app.close();

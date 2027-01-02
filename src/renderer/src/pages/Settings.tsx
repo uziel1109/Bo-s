@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Download, FolderOpen, HardDriveDownload, HardDriveUpload, Moon, Save, Sun, Trash2, Upload } from 'lucide-react';
+import { BookOpen, Palette, ShieldCheck, User, Download, FolderOpen, HardDriveDownload, HardDriveUpload, Moon, Save, Sun, Trash2, Upload } from 'lucide-react';
 import { Hero } from '../components/visual';
 import { useStore } from '../store';
-import { Alert, Card, Claims, Field, Seg, Tabs } from '../components/ui';
+import { Alert, Card, Claims, Field, Seg, Tabs, Hub } from '../components/ui';
 import { HealthSection, MeasuresSection, NutritionSection, PersonalSection, TrainingSection } from '../components/ProfileSections';
 import { validateProfile } from '@shared/profileDefaults';
 import type { Profile } from '@shared/types';
@@ -12,26 +12,21 @@ import { api, isWeb } from '../api';
 type Tab = 'perfil' | 'apariencia' | 'datos' | 'privacidad' | 'referencias';
 
 export function Settings() {
-  const [tab, setTab] = useState<Tab>('perfil');
+  const [open, setOpen] = useState<Tab | null>(null);
   return (
     <div className="page">
-      <Hero module="config" title="Configuración" sub="Perfil, apariencia, respaldos, privacidad y fuentes científicas." />
-      <Tabs
-        value={tab}
-        onChange={setTab}
-        tabs={[
-          { value: 'perfil', label: 'Perfil' },
-          { value: 'apariencia', label: 'Apariencia' },
-          { value: 'datos', label: 'Datos y respaldos' },
-          { value: 'privacidad', label: 'Privacidad' },
-          { value: 'referencias', label: 'Fuentes científicas' },
+      <Hub
+        title="Ajustes"
+        open={open}
+        onOpen={setOpen}
+        sections={[
+          { key: 'perfil', label: 'Mi perfil', hint: 'Edad, peso, meta, horario', icon: User, render: () => <ProfileEditor /> },
+          { key: 'apariencia', label: 'Apariencia', icon: Palette, render: () => <Appearance /> },
+          { key: 'datos', label: 'Respaldos', hint: 'Guardar o recuperar tus datos', icon: HardDriveDownload, render: () => <DataTools /> },
+          { key: 'privacidad', label: 'Privacidad', icon: ShieldCheck, render: () => <Privacy /> },
+          { key: 'referencias', label: 'Fuentes científicas', icon: BookOpen, render: () => <References /> },
         ]}
       />
-      {tab === 'perfil' && <ProfileEditor />}
-      {tab === 'apariencia' && <Appearance />}
-      {tab === 'datos' && <DataTools />}
-      {tab === 'privacidad' && <Privacy />}
-      {tab === 'referencias' && <References />}
     </div>
   );
 }

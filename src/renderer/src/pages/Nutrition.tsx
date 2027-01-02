@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Barcode, Camera, Copy, Pencil, Plus, RefreshCw, Save, Search, Star, Trash2, Utensils } from 'lucide-react';
+import { BookOpen, CalendarRange, ClipboardList, CookingPot, Target, Barcode, Camera, Copy, Pencil, Plus, RefreshCw, Save, Search, Star, Trash2, Utensils } from 'lucide-react';
 import { Hero } from '../components/visual';
 import { useApp } from '../store';
-import { Alert, Ring, Card, Claims, Field, fmt, Modal, NumInput, Seg, Stat, Tabs, Empty } from '../components/ui';
+import { Alert, Ring, Card, Claims, Field, fmt, Modal, NumInput, Seg, Stat, Tabs, Empty, Hub, MoreMenu } from '../components/ui';
 import { IntakeArea } from '../components/charts';
 import type { Food, FoodCategory, FoodLog, Macros, MealSlot } from '@shared/types';
 import { MEAL_LABEL, mealSlots, distributeMacros } from '@shared/nutrition/targets';
@@ -60,31 +60,27 @@ function MacroRing({ label, value, target, unit, color, big }: { label: string; 
 
 type Tab = 'hoy' | 'plan' | 'super' | 'prep' | 'fases' | 'alimentos' | 'platillos' | 'recetas' | 'objetivos';
 
-const GROUPS: { key: string; label: string; tabs: { value: Tab; label: string }[] }[] = [
-  { key: 'hoy', label: 'Registro diario', tabs: [{ value: 'hoy', label: 'Registro diario' }] },
-  { key: 'plan', label: 'Plan y súper', tabs: [{ value: 'plan', label: 'Plan de comidas' }, { value: 'super', label: 'Lista del súper' }, { value: 'prep', label: 'Preparación' }] },
-  { key: 'fases', label: 'Fases y eventos', tabs: [{ value: 'fases', label: 'Fases y eventos' }] },
-  { key: 'base', label: 'Alimentos y recetas', tabs: [{ value: 'alimentos', label: 'Alimentos' }, { value: 'platillos', label: 'Mis platillos' }, { value: 'recetas', label: 'Recetas y frecuentes' }] },
-  { key: 'objetivos', label: 'Objetivos', tabs: [{ value: 'objetivos', label: 'Objetivos' }] },
-];
-
 export function Nutrition() {
-  const [tab, setTab] = useState<Tab>('hoy');
-  const group = GROUPS.find((g) => g.tabs.some((t) => t.value === tab))!;
+  const [open, setOpen] = useState<Tab | null>(null);
   return (
     <div className="page">
-      <Hero module="nutricion" title="Nutrición" sub="Lo que comes, tu plan y tus objetivos." />
-      <Tabs value={group.key} onChange={(k) => setTab(GROUPS.find((g) => g.key === k)!.tabs[0].value)} tabs={GROUPS.map((g) => ({ value: g.key, label: g.label }))} />
-      {group.tabs.length > 1 && <Tabs sub value={tab} onChange={setTab} tabs={group.tabs} />}
-      {tab === 'hoy' && <DailyLog />}
-      {tab === 'plan' && <MealPlanView onShopping={() => setTab('super')} />}
-      {tab === 'super' && <ShoppingView onPlan={() => setTab('plan')} />}
-      {tab === 'prep' && <MealPrepView onPlan={() => setTab('plan')} />}
-      {tab === 'fases' && <PhasesPanel />}
-      {tab === 'alimentos' && <FoodDB />}
-      {tab === 'platillos' && <DishesView />}
-      {tab === 'recetas' && <Recipes />}
-      {tab === 'objetivos' && <Targets />}
+      <Hub
+        title="Comer"
+        open={open}
+        onOpen={setOpen}
+        pinned={['plan', 'super']}
+        main={<DailyLog />}
+        sections={[
+          { key: 'plan', label: 'Mi plan de comidas', hint: 'Qué comer cada día', icon: ClipboardList, render: () => <MealPlanView onShopping={() => setOpen('super')} /> },
+          { key: 'super', label: 'Lista del súper', icon: ShoppingCart, render: () => <ShoppingView onPlan={() => setOpen('plan')} /> },
+          { key: 'prep', label: 'Cocinar para la semana', hint: 'Preparación', icon: CookingPot, render: () => <MealPrepView onPlan={() => setOpen('plan')} /> },
+          { key: 'platillos', label: 'Mis platillos', icon: Soup, render: () => <DishesView /> },
+          { key: 'recetas', label: 'Recetas', icon: BookOpen, render: () => <Recipes /> },
+          { key: 'alimentos', label: 'Buscar alimentos', icon: Search, render: () => <FoodDB /> },
+          { key: 'objetivos', label: 'Mis calorías y macros', hint: 'Objetivos', icon: Target, render: () => <Targets /> },
+          { key: 'fases', label: 'Fases y eventos', hint: 'Descansos de dieta, fiestas', icon: CalendarRange, render: () => <PhasesPanel /> },
+        ]}
+      />
     </div>
   );
 }
@@ -150,15 +146,14 @@ function DailyLog() {
       </div>
       {dayPlan.notes.length > 0 && <Alert kind="info">{dayPlan.notes.join(' ')}</Alert>}
       <div className="grid g3">
-        <Card className="span3" title="Totales del día" hint={`${fmt(Math.max(0, t.kcal - totals.kcal))} kcal y ${fmt(Math.max(0, t.protein - totals.protein))} g de proteína restantes`}>
+        <Card className="span3" title={`Te faltan ${fmt(Math.max(0, t.kcal - totals.kcal))} kcal`}>
           <div className="macro-rings" data-testid="nut-remaining">
             <MacroRing label="Calorías" value={totals.kcal} target={t.kcal} unit="kcal" color="var(--m-orange)" big />
             <MacroRing label="Proteína" value={totals.protein} target={t.protein} unit="g" color="var(--m-pink)" />
-            <MacroRing label="Carbos" value={totals.carbs} target={t.carbs} unit="g" color="var(--m-amber)" />
-            <MacroRing label="Grasas" value={totals.fat} target={t.fat} unit="g" color="var(--m-violet)" />
-            <span className="tech">
-              <MacroRing label="Fibra" value={totals.fiber} target={t.fiber} unit="g" color="var(--m-green)" />
-            </span>
+            <div className="macro-mini">
+              <span>Carbos <b>{fmt(totals.carbs)}</b> / {fmt(t.carbs)} g</span>
+              <span>Grasas <b>{fmt(totals.fat)}</b> / {fmt(t.fat)} g</span>
+            </div>
           </div>
         </Card>
         <Card className="span3 tech" title="Últimos 14 días">
@@ -174,24 +169,18 @@ function DailyLog() {
             key={slot}
             title={MEAL_LABEL[slot]}
             icon={<IconTile icon={MEAL_ICON[slot].icon} color={MEAL_ICON[slot].color} size={30} />}
-            hint={items.length ? `${fmt(m.kcal)} kcal · P ${fmt(m.protein)} · C ${fmt(m.carbs)} · G ${fmt(m.fat)}` : undefined}
+            hint={items.length ? `${fmt(m.kcal)} kcal · ${fmt(m.protein)} g proteína` : undefined}
             actions={
               <>
-                {items.length > 0 && (
-                  <button className="btn sm ghost" onClick={() => saveFavorite(slot)} title="Guardar como comida frecuente">
-                    <Star />
-                  </button>
-                )}
-                <button className="btn sm ghost" onClick={() => setPhotoSlot(slot)} title="Foto del plato (IA)" data-testid={`photo-${slot}`}>
+                <MoreMenu
+                  items={[
+                    ...(dishes.length ? [{ label: 'De Mis platillos', icon: UtensilsCrossed, onClick: () => setDishSlot(slot), testid: `dish-pick-${slot}` }] : []),
+                    { label: 'Copiar de ayer', icon: Copy, onClick: () => copyFromYesterday(slot) },
+                    ...(items.length ? [{ label: 'Guardar como frecuente', icon: Star, onClick: () => saveFavorite(slot) }] : []),
+                  ]}
+                />
+                <button className="btn sm ghost icon" onClick={() => setPhotoSlot(slot)} title="Foto del plato" aria-label="Foto del plato" data-testid={`photo-${slot}`}>
                   <Camera />
-                </button>
-                {dishes.length > 0 && (
-                  <button className="btn sm ghost" onClick={() => setDishSlot(slot)} title="Agregar de Mis platillos" data-testid={`dish-pick-${slot}`}>
-                    <UtensilsCrossed />
-                  </button>
-                )}
-                <button className="btn sm ghost" onClick={() => copyFromYesterday(slot)} title="Copiar del día anterior">
-                  <Copy />
                 </button>
                 <button className="btn sm" onClick={() => setAdding(slot)} data-testid={`add-food-${slot}`}>
                   <Plus /> Agregar
@@ -218,9 +207,8 @@ null
                   <div key={l.id} className="food-row">
                     <div className="grow" style={{ minWidth: 0 }}>
                       <div className="food-name">{l.name}</div>
-                      <div className="tiny muted mono">
-                        {fmt(l.grams)} g · P {fmt(l.protein, 1)} · C {fmt(l.carbs, 1)} · G {fmt(l.fat, 1)}
-                        <span className="tech"> · Fibra {fmt(l.fiber, 1)}</span>
+                      <div className="tiny muted">
+                        {fmt(l.grams)} g · {fmt(l.protein, 1)} g proteína
                       </div>
                     </div>
                     <div className="mono" style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>{fmt(l.kcal)} kcal</div>
@@ -249,7 +237,6 @@ null
         );
       })}
       <SatietyCard />
-      {favorites.length > 0 && <p className="small muted">Tienes {favorites.length} comidas frecuentes guardadas: agrégalas desde el botón “Agregar”.</p>}
       {adding && (
         <AddFoodModal
           date={date}

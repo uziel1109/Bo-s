@@ -29,7 +29,7 @@ export function Hydration() {
 
   return (
     <div className="page">
-      <Hero module="hidratacion" title="Hidratación" sub="Una guía orientativa, no una cantidad obligatoria." />
+      <Hero module="hidratacion" title="Agua" sub="Una guía orientativa, no una cantidad obligatoria." />
       <div className="row mb16" style={{ gap: 8 }}>
         <span className="small muted">Día:</span>
         <Seg value={day === today ? 'hoy' : day === addDays(today, -1) ? 'ayer' : 'otro'} onChange={(v) => v !== 'otro' && setDay(v === 'hoy' ? today : addDays(today, -1))} options={[{ value: 'hoy', label: 'Hoy' }, { value: 'ayer', label: 'Ayer' }, { value: 'otro', label: 'Otra fecha' }]} />
@@ -107,8 +107,8 @@ export function Hydration() {
           </div>
         </Card>
       </div>
-      <div className="grid g2">
-        <Card title="Distribución por hora">
+      <div className="grid g2 water-lower">
+        <Card title="Distribución por hora" className="tech">
           <SimpleBars data={hourlyDistribution(data.waterLogs, today).filter((x) => x.hour >= 5)} x="hour" y="ml" name="Agua" unit="ml" xFmt={(v) => `${v}h`} color="var(--water)" />
         </Card>
         <Card title="Registro de hoy">
@@ -137,7 +137,7 @@ export function Hydration() {
           {!logs.length && <p className="muted small">Sin registros hoy.</p>}
         </Card>
       </div>
-      <Card title="Electrolitos y recomendaciones" className="mt16">
+      <Card title="Electrolitos y recomendaciones" className="mt16 tech">
         <Claims items={[{ kind: h.electrolytes.recommended ? 'recomendacion' : 'dato', text: h.electrolytes.reason }, ...h.notes.map((n) => ({ kind: 'recomendacion' as const, text: n }))]} />
       </Card>
     </div>

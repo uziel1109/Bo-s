@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Brain, Check, Copy, KeyRound, MessageSquare, Send, ShieldCheck, Sparkles, X } from 'lucide-react';
+import { CalendarCheck, Brain, Check, Copy, KeyRound, MessageSquare, Send, ShieldCheck, Sparkles, X } from 'lucide-react';
 import { coachPrompt } from '@shared/ai/prompts';
 import { copyText } from '../lib/clipboard';
 import { Hero } from '../components/visual';
 import { useApp } from '../store';
-import { Alert, Card, Claims, DetailsHint, Empty, Field, fmt, Stat, Tabs } from '../components/ui';
+import { Alert, Card, Claims, DetailsHint, Empty, Field, fmt, Stat, Tabs, Hub } from '../components/ui';
 import { answer, aiContextSummary, matchQuestion, QUESTIONS } from '@shared/assistant/assistant';
 import { analyzeAdaptation } from '@shared/analytics/adaptation';
 import { buildWeeklyReport } from '@shared/analytics/weeklyReport';
@@ -19,24 +19,20 @@ type Tab = 'asistente' | 'semanal' | 'ajustes' | 'config';
 export function AI() {
   const { data } = useApp();
   const pending = data.adjustments.filter((a) => a.status === 'pendiente').length;
-  const [tab, setTab] = useState<Tab>(pending ? 'ajustes' : 'asistente');
+  const [open, setOpen] = useState<Tab | null>(null);
   return (
     <div className="page">
-      <Hero module="ia" title="Inteligencia artificial" sub="Pregúntale a tus datos y revisa cómo te fue en la semana." />
-      <Tabs
-        value={tab}
-        onChange={setTab}
-        tabs={[
-          { value: 'asistente', label: 'Asistente' },
-          { value: 'semanal', label: 'Revisión semanal' },
-          { value: 'ajustes', label: `Ajustes propuestos${pending ? ` (${pending})` : ''}` },
-          { value: 'config', label: 'Configuración de IA' },
+      <Hub
+        title="Coach"
+        open={open}
+        onOpen={setOpen}
+        main={<Assistant />}
+        sections={[
+          { key: 'ajustes', label: 'Cambios que te sugiero', hint: pending ? <span className="badge accent">{pending} nuevo{pending > 1 ? 's' : ''}</span> : undefined, icon: Sparkles, render: () => <Adjustments /> },
+          { key: 'semanal', label: 'Cómo te fue esta semana', icon: CalendarCheck, render: () => <Weekly /> },
+          { key: 'config', label: 'Conectar una IA', hint: 'Opcional', icon: KeyRound, render: () => <AIConfig /> },
         ]}
       />
-      {tab === 'asistente' && <Assistant />}
-      {tab === 'semanal' && <Weekly />}
-      {tab === 'ajustes' && <Adjustments />}
-      {tab === 'config' && <AIConfig />}
     </div>
   );
 }
