@@ -20,6 +20,7 @@ import { ChallengesCard } from '../components/Challenges';
 import { NoTrainingBanner } from '../components/NoTraining';
 import { PastDayButton } from '../components/PastDay';
 import { navigate } from '../App';
+import { ComebackBanner, GoalTile } from '../components/GoalPlan';
 import { api } from '../api';
 import { FoodPhotoModal, plannedMeal } from '../components/FoodPhoto';
 import { MEAL_LABEL, mealSlots } from '@shared/nutrition/targets';
@@ -137,6 +138,7 @@ export function Dashboard() {
       <div className="mb16">
         <NoTrainingBanner />
       </div>
+      <ComebackBanner />
 
       <div className="bento">
         {/* Casilla principal: escenario con el primer ejercicio del día en 3D */}
@@ -220,6 +222,8 @@ export function Dashboard() {
             </button>
           </div>
         </Tile>
+
+        <GoalTile />
 
         <Tile
           className="tile-sm"

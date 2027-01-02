@@ -36,6 +36,19 @@ Todas las secciones funcionan igual: arriba está lo que usas a diario (en Comer
 - En **Entrenar**, el día, la fecha (ayer u otra) y el lugar (hotel, casa, parque) están en *Cambiar día, fecha o lugar*.
 - En **Comer**, cada comida tiene *Agregar* y la cámara; copiar de ayer, agregar de Mis platillos y guardar como frecuente están en el botón «⋯».
 
+## 1.2 Tu plan hacia tu físico meta
+
+En **Hoy** toca **Armar mi plan** (o **Empezar de nuevo** si llevas 3 semanas o más sin registrar). Mídete en la mañana, antes de desayunar:
+
+- **Peso**, **cintura** (a la altura del ombligo) y **cuello** (debajo de la manzana).
+- **Tu meta:** *Muy marcado* (~10 % de grasa), *Marcado* (~12 %) o *Atlético* (~15 %).
+- **Días de pesas** y **minutos por sesión** que de verdad puedes cumplir.
+- **Prioridad a pecho y hombros:** esos músculos llevan una serie extra y van al inicio de la sesión.
+
+Al crear el plan, la app registra tus medidas, ajusta tus calorías y rehace tu rutina. Después divide el camino en **etapas de 4 semanas**, cada una con su meta de peso y de cintura. El ritmo planeado es de 0.75 % de tu peso por semana, y la cintura suele bajar alrededor de 1 cm por kg. La casilla del plan en Hoy muestra la etapa, la semana y tu avance. Con 2 semanas de pesajes, la fecha final pasa a calcularse *a tu ritmo real*.
+
+Si pasas **2 días o más sin registrar**, Hoy muestra un **día de regreso**: solo pésate, registra una comida y entrena (o camina 20 min). Para rehacer el plan con medidas nuevas, toca **Actualizar medidas**.
+
 ## 2. La rutina diaria (5 minutos)
 
 Todo se hace desde **Hoy**. Cada fila muestra un disco que se llena con tu avance y se marca con ✓ al cumplir la meta:

@@ -4431,3 +4431,97 @@ details.opts > summary::-webkit-details-marker {
 :root:not([data-details='on']) .water-lower {
   grid-template-columns: 1fr;
 }
+
+/* ═════════ Plan hacia la meta de físico ═════════ */
+.tile-plan {
+  grid-column: 1 / -1;
+  gap: 14px;
+}
+.tile-plan .tile-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tile-plan-empty {
+  background: linear-gradient(120deg, color-mix(in srgb, var(--cta) 22%, var(--surface)), var(--surface));
+}
+.tile-plan-empty .tile-top {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.plan-bars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+}
+.plan-bar .bar {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  overflow: hidden;
+  margin-top: 6px;
+}
+.plan-bar .bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--cta);
+}
+.goal-pick {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.goal-opt {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 2px solid transparent;
+  background: var(--surface-2);
+  color: var(--text-2);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.goal-opt b {
+  color: var(--text);
+  font-size: 17px;
+}
+.goal-opt.on {
+  border-color: var(--cta);
+  background: color-mix(in srgb, var(--cta) 14%, var(--surface-2));
+}
+.gp-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--surface-2);
+}
+.comeback {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 22px;
+  margin-bottom: 16px;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--p-yellow) 14%, var(--surface));
+  color: var(--text);
+}
+.comeback > svg {
+  color: var(--p-yellow);
+  flex: none;
+}
+@media (max-width: 560px) {
+  .goal-pick {
+    grid-template-columns: 1fr;
+  }
+  .comeback {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

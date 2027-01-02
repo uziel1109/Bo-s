@@ -527,6 +527,26 @@ try {
   await page.waitForSelector('[data-testid=dash-kcal]', { timeout: 20000 });
   check((await page.textContent('[data-testid=dash-kcal]')).replace(/\D/g, '') === kcalToday, 'Respaldo restaurado correctamente');
 
+  console.log('▶ Plan hacia la meta de físico');
+  await nav('dashboard');
+  await page.waitForSelector('[data-testid=goal-tile]');
+  await page.click('[data-testid=goal-plan-open]');
+  await page.waitForSelector('[data-testid=goal-plan-sheet]');
+  await page.fill('[data-testid=gp-weight]', '92');
+  await page.fill('[data-testid=gp-waist]', '99');
+  await page.fill('[data-testid=gp-neck]', '39');
+  await page.click('[data-testid=gp-bf-12]');
+  await page.waitForSelector('[data-testid=gp-preview]');
+  check(/meses|semanas/.test(await page.textContent('[data-testid=gp-preview]')), `Vista previa con fecha estimada (${(await page.textContent('[data-testid=gp-preview]')).replace(/\s+/g, ' ').slice(0, 120)})`);
+  await page.screenshot({ path: path.join(shots, `web-ipad-plan-meta-${browserName}.png`) });
+  await page.click('[data-testid=gp-save]');
+  await page.waitForSelector('[data-testid=goal-plan-sheet]', { state: 'detached' });
+  check((await page.textContent('[data-testid=goal-tile]')).includes('Etapa 1 de'), `Casilla del plan: ${(await page.textContent('[data-testid=goal-tile]')).replace(/\s+/g, ' ').slice(0, 90)}`);
+  await page.screenshot({ path: path.join(shots, `web-ipad-plan-etapa-${browserName}.png`) });
+  await nav('entrenamiento');
+  await sec('rutina');
+  check((await page.textContent('.page')).includes('prioritarios'), 'La rutina da prioridad a pecho y hombros');
+
   const portrait = await browser.newContext({ ...pw.devices['iPad Pro 11'] });
   const pp = await portrait.newPage();
   await pp.goto(base);
